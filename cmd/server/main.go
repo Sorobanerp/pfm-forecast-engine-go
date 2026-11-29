@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -30,7 +30,8 @@ func main() {
 	defer stop()
 	if err := run(ctx, os.Getenv); err != nil {
 		stop()
-		log.Fatalf("forecast engine server error: %v", err) //nolint:gocritic
+		slog.Error("forecast engine server error", slog.Any("error", err))
+		os.Exit(1) //nolint:gocritic
 	}
 }
 
@@ -106,13 +107,20 @@ func newH2CMultiplexHandler(grpcSrv *grpcadapter.ForecastGrpcServer) http.Handle
 			grpcSrv.ServeHTTP(w, r)
 			return
 		}
-		mux.ServeHTTP(w, r)
+		tp := observability.PropagateTraceHeaders(r, w.Header())
+		ctx := observability.ContextWithTraceparent(r.Context(), tp)
+		if t := r.Header.Get(observability.TenantIDHeader); t != "" {
+			ctx = observability.ContextWithTenantID(ctx, t)
+		}
+		mux.ServeHTTP(w, r.WithContext(ctx))
 	})
 	return h2c.NewHandler(mixed, &http2.Server{})
 }
 
 // run wires the service and blocks until ctx is cancelled or the HTTP server fails.
 func run(ctx context.Context, getenv func(string) string) error {
+	logger := observability.NewStdoutLogger(getenv, "pfm-forecast-engine-go")
+	slog.SetDefault(logger)
 	_ = observability.InitOtlpConfig(getenv, "pfm-forecast-engine-go")
 	_ = otel.Tracer("pfm-forecast-engine-go")
 
@@ -139,7 +147,7 @@ func run(ctx context.Context, getenv func(string) string) error {
 	consumer := kafka.NewLedgerCommittedConsumer(strings.Split(brokers, ","), "pfm-forecast-engine-group", engineService)
 	defer func() { _ = consumer.Close() }()
 
-	grpcSrv := grpcadapter.NewForecastGrpcServer(engineService)
+	grpcSrv := grpcadapter.NewForecastGrpcServer(engineService, logger)
 
 	srv := &http.Server{
 		Addr:              grpcPort,
@@ -149,7 +157,7 @@ func run(ctx context.Context, getenv func(string) string) error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		log.Printf("pfm-forecast-engine-go listening on %s (HTTP/2 h2c & gRPC Server Reflection enabled)", grpcPort)
+		logger.Info("listening (HTTP/2 h2c & gRPC Server Reflection enabled)", slog.String("addr", grpcPort))
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
