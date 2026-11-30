@@ -135,13 +135,15 @@ func run(ctx context.Context, getenv func(string) string) error {
 	}
 	grpcPort := resolveGrpcAddr(getenv)
 
-	cacheAdapter := redisadapter.NewResilientRedisCacheAdapter(redisAddr)
+	cacheAdapter := redisadapter.NewRedisCacheAdapterFromEnv(redisAddr)
 	engineService := service.NewForecastEngineService(cacheAdapter)
 	brokers := "localhost:19092"
 	if isLocal {
 		brokers = "localhost:9092"
 	}
-	if v := strings.TrimSpace(getenv("KAFKA_BROKERS")); v != "" {
+	if v := strings.TrimSpace(getenv("KAFKA_BROKER")); v != "" {
+		brokers = v
+	} else if v := strings.TrimSpace(getenv("KAFKA_BROKERS")); v != "" {
 		brokers = v
 	}
 	consumer := kafka.NewLedgerCommittedConsumer(strings.Split(brokers, ","), "pfm-forecast-engine-group", engineService)
