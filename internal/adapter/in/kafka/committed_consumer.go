@@ -2,7 +2,10 @@ package kafka
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/observability"
@@ -10,6 +13,7 @@ import (
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/application/port"
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/domain"
 	kafkago "github.com/segmentio/kafka-go"
+	"github.com/segmentio/kafka-go/sasl/scram"
 )
 
 const LedgerEntryCommittedTopic = "ledger.entry.committed"
@@ -22,13 +26,36 @@ type LedgerCommittedConsumer struct {
 func NewLedgerCommittedConsumer(brokers []string, groupID string, forecastUseCase port.ForecastUseCase) *LedgerCommittedConsumer {
 	var r *kafkago.Reader
 	if len(brokers) > 0 {
-		r = kafkago.NewReader(kafkago.ReaderConfig{
+		cfg := kafkago.ReaderConfig{
 			Brokers:  brokers,
 			GroupID:  groupID,
 			Topic:    LedgerEntryCommittedTopic,
 			MinBytes: 1,
 			MaxBytes: 10e6,
-		})
+		}
+		username := strings.TrimSpace(os.Getenv("KAFKA_USERNAME"))
+		if username == "" {
+			username = strings.TrimSpace(os.Getenv("KAFKA_SASL_USERNAME"))
+		}
+		password := strings.TrimSpace(os.Getenv("KAFKA_PASSWORD"))
+		if password == "" {
+			password = strings.TrimSpace(os.Getenv("KAFKA_SASL_PASSWORD"))
+		}
+		if username != "" && password != "" {
+			algo := scram.SHA256
+			if strings.EqualFold(strings.TrimSpace(os.Getenv("KAFKA_SASL_MECHANISM")), "SCRAM-SHA-512") {
+				algo = scram.SHA512
+			}
+			if mech, err := scram.Mechanism(algo, username, password); err == nil {
+				cfg.Dialer = &kafkago.Dialer{
+					Timeout:       10 * time.Second,
+					DualStack:     true,
+					SASLMechanism: mech,
+					TLS:           &tls.Config{MinVersion: tls.VersionTLS13},
+				}
+			}
+		}
+		r = kafkago.NewReader(cfg)
 	}
 	return &LedgerCommittedConsumer{
 		reader:          r,
