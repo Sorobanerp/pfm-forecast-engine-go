@@ -20,6 +20,9 @@ import (
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/application/service"
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/observability"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 )
@@ -107,10 +110,27 @@ func newH2CMultiplexHandler(grpcSrv *grpcadapter.ForecastGrpcServer) http.Handle
 			grpcSrv.ServeHTTP(w, r)
 			return
 		}
+		extractedCtx := otel.GetTextMapPropagator().Extract(r.Context(), propagation.HeaderCarrier(r.Header))
+		ctx, span := otel.Tracer("pfm-forecast-engine-go").Start(
+			extractedCtx,
+			r.Method+" "+r.URL.Path,
+			trace.WithSpanKind(trace.SpanKindServer),
+			trace.WithAttributes(
+				attribute.String("http.request.method", r.Method),
+				attribute.String("url.path", r.URL.Path),
+			),
+		)
+		defer span.End()
+
 		tp := observability.PropagateTraceHeaders(r, w.Header())
-		ctx := observability.ContextWithTraceparent(r.Context(), tp)
+		if sc := span.SpanContext(); sc.IsValid() {
+			tp = "00-" + sc.TraceID().String() + "-" + sc.SpanID().String() + "-01"
+			w.Header().Set("traceparent", tp)
+		}
+		ctx = observability.ContextWithTraceparent(ctx, tp)
 		if t := r.Header.Get(observability.TenantIDHeader); t != "" {
 			ctx = observability.ContextWithTenantID(ctx, t)
+			span.SetAttributes(attribute.String("pfm.tenant_id", t))
 		}
 		mux.ServeHTTP(w, r.WithContext(ctx))
 	})
@@ -122,6 +142,16 @@ func run(ctx context.Context, getenv func(string) string) error {
 	logger := observability.NewStdoutLogger(getenv, "pfm-forecast-engine-go")
 	slog.SetDefault(logger)
 	_ = observability.InitOtlpConfig(getenv, "pfm-forecast-engine-go")
+	shutdownTracer, tracerErr := observability.InitOtlpTracer(ctx, getenv, "pfm-forecast-engine-go")
+	if tracerErr != nil {
+		logger.Warn("failed to initialize OTLP tracer provider", slog.String("err", tracerErr.Error()))
+	} else {
+		defer func() {
+			shutCtx, shutCancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+			defer shutCancel()
+			_ = shutdownTracer(shutCtx)
+		}()
+	}
 	_ = otel.Tracer("pfm-forecast-engine-go")
 
 	isLocal := strings.EqualFold(strings.TrimSpace(getenv("APP_ENV")), "local")
