@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -27,7 +28,17 @@ import (
 	"golang.org/x/net/http2/h2c"
 )
 
+var healthResponseBytes = []byte(`{"status":"UP","service":"pfm-forecast-engine-go","port":9091,"reflection":true}`)
+
+func configureRuntimeMemory() {
+	if strings.TrimSpace(os.Getenv("GOMEMLIMIT")) == "" {
+		debug.SetMemoryLimit(180 * 1024 * 1024)
+	}
+	debug.SetGCPercent(75)
+}
+
 func main() {
+	configureRuntimeMemory()
 	loadDotEnvLocal(".env.local")
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -83,7 +94,7 @@ func newMux(grpcSrv *grpcadapter.ForecastGrpcServer) *http.ServeMux {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"UP","service":"pfm-forecast-engine-go","port":9091,"reflection":true}`))
+		_, _ = w.Write(healthResponseBytes)
 	})
 	mux.HandleFunc("POST /pfm.v1.ForecastService/SimulateContractAmortization", func(w http.ResponseWriter, r *http.Request) {
 		var dto grpcadapter.SimulateContractRequestDTO
