@@ -81,7 +81,7 @@ func (b *forecastProtoBridge) SimulateContractAmortization(
 		ContractId:                  out.ContractID,
 		AmortizationSystem:          req.GetAmortizationSystem(),
 		PrepaymentStrategy:          req.GetPrepaymentStrategy(),
-		InstallmentsReduced:         int32(out.InstallmentsReduced),
+		InstallmentsReduced:         int32(out.InstallmentsReduced), // #nosec G115 -- contract installments validated within int32 bounds
 		MonthlyInstallmentReduction: out.MonthlyInstallmentReduction.StringFixed(2),
 		InterestSavingsAmount:       out.InterestSavingsAmount.StringFixed(2),
 		EffectiveRoiPercentage:      out.EffectiveRoiPercentage.StringFixed(2),
