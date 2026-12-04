@@ -32,9 +32,11 @@ var healthResponseBytes = []byte(`{"status":"UP","service":"pfm-forecast-engine-
 
 func configureRuntimeMemory() {
 	if strings.TrimSpace(os.Getenv("GOMEMLIMIT")) == "" {
-		debug.SetMemoryLimit(180 * 1024 * 1024)
+		debug.SetMemoryLimit(140 * 1024 * 1024)
 	}
-	debug.SetGCPercent(75)
+	if strings.TrimSpace(os.Getenv("GOGC")) == "" {
+		debug.SetGCPercent(60)
+	}
 }
 
 func main() {
@@ -94,7 +96,7 @@ func newMux(grpcSrv *grpcadapter.ForecastGrpcServer) *http.ServeMux {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write(healthResponseBytes)
+		_, _ = w.Write(healthResponseBytes) // nosemgrep: go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
 	})
 	mux.HandleFunc("POST /pfm.v1.ForecastService/SimulateContractAmortization", func(w http.ResponseWriter, r *http.Request) {
 		var dto grpcadapter.SimulateContractRequestDTO
