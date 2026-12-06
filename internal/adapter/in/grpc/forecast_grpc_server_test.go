@@ -68,6 +68,9 @@ func TestSimulateContractAmortization_MapsRequest(t *testing.T) {
 				}
 			},
 		},
+		{name: "invalid rate string rejected", req: SimulateContractRequestDTO{OutstandingBalance: "10", MonthlyInterestRate: "x"}, badNum: true},
+		{name: "invalid fees string rejected", req: SimulateContractRequestDTO{OutstandingBalance: "10", MonthlyInsuranceAndFees: "1,5"}, badNum: true},
+		{name: "invalid extra string rejected", req: SimulateContractRequestDTO{OutstandingBalance: "10", ExtraAmortizationAmount: "NaN"}, badNum: true},
 		{name: "invalid balance", req: SimulateContractRequestDTO{OutstandingBalance: "abc"}, badNum: true},
 		{name: "use case error propagated", req: SimulateContractRequestDTO{OutstandingBalance: "10"}, ucErr: boom, wantErr: boom},
 	}

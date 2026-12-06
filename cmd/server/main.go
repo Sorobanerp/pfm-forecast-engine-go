@@ -6,10 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -20,17 +21,33 @@ import (
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/application/service"
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/observability"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 )
 
+var healthResponseBytes = []byte(`{"status":"UP","service":"pfm-forecast-engine-go","port":9091,"reflection":true}`)
+
+func configureRuntimeMemory() {
+	if strings.TrimSpace(os.Getenv("GOMEMLIMIT")) == "" {
+		debug.SetMemoryLimit(140 * 1024 * 1024)
+	}
+	if strings.TrimSpace(os.Getenv("GOGC")) == "" {
+		debug.SetGCPercent(60)
+	}
+}
+
 func main() {
+	configureRuntimeMemory()
 	loadDotEnvLocal(".env.local")
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Getenv); err != nil {
 		stop()
-		log.Fatalf("forecast engine server error: %v", err) //nolint:gocritic
+		slog.Error("forecast engine server error", slog.Any("error", err))
+		os.Exit(1) //nolint:gocritic
 	}
 }
 
@@ -79,7 +96,7 @@ func newMux(grpcSrv *grpcadapter.ForecastGrpcServer) *http.ServeMux {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"UP","service":"pfm-forecast-engine-go","port":9091,"reflection":true}`))
+		_, _ = w.Write(healthResponseBytes) // nosemgrep: go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
 	})
 	mux.HandleFunc("POST /pfm.v1.ForecastService/SimulateContractAmortization", func(w http.ResponseWriter, r *http.Request) {
 		var dto grpcadapter.SimulateContractRequestDTO
@@ -106,14 +123,48 @@ func newH2CMultiplexHandler(grpcSrv *grpcadapter.ForecastGrpcServer) http.Handle
 			grpcSrv.ServeHTTP(w, r)
 			return
 		}
-		mux.ServeHTTP(w, r)
+		extractedCtx := otel.GetTextMapPropagator().Extract(r.Context(), propagation.HeaderCarrier(r.Header))
+		ctx, span := otel.Tracer("pfm-forecast-engine-go").Start(
+			extractedCtx,
+			r.Method+" "+r.URL.Path,
+			trace.WithSpanKind(trace.SpanKindServer),
+			trace.WithAttributes(
+				attribute.String("http.request.method", r.Method),
+				attribute.String("url.path", r.URL.Path),
+			),
+		)
+		defer span.End()
+
+		tp := observability.PropagateTraceHeaders(r, w.Header())
+		if sc := span.SpanContext(); sc.IsValid() {
+			tp = "00-" + sc.TraceID().String() + "-" + sc.SpanID().String() + "-01"
+			w.Header().Set("traceparent", tp)
+		}
+		ctx = observability.ContextWithTraceparent(ctx, tp)
+		if t := r.Header.Get(observability.TenantIDHeader); t != "" {
+			ctx = observability.ContextWithTenantID(ctx, t)
+			span.SetAttributes(attribute.String("pfm.tenant_id", t))
+		}
+		mux.ServeHTTP(w, r.WithContext(ctx))
 	})
 	return h2c.NewHandler(mixed, &http2.Server{})
 }
 
 // run wires the service and blocks until ctx is cancelled or the HTTP server fails.
 func run(ctx context.Context, getenv func(string) string) error {
+	logger := observability.NewStdoutLogger(getenv, "pfm-forecast-engine-go")
+	slog.SetDefault(logger)
 	_ = observability.InitOtlpConfig(getenv, "pfm-forecast-engine-go")
+	shutdownTracer, tracerErr := observability.InitOtlpTracer(ctx, getenv, "pfm-forecast-engine-go")
+	if tracerErr != nil {
+		logger.Warn("failed to initialize OTLP tracer provider", slog.String("err", tracerErr.Error()))
+	} else {
+		defer func() {
+			shutCtx, shutCancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+			defer shutCancel()
+			_ = shutdownTracer(shutCtx)
+		}()
+	}
 	_ = otel.Tracer("pfm-forecast-engine-go")
 
 	isLocal := strings.EqualFold(strings.TrimSpace(getenv("APP_ENV")), "local")
@@ -127,19 +178,21 @@ func run(ctx context.Context, getenv func(string) string) error {
 	}
 	grpcPort := resolveGrpcAddr(getenv)
 
-	cacheAdapter := redisadapter.NewResilientRedisCacheAdapter(redisAddr)
+	cacheAdapter := redisadapter.NewRedisCacheAdapterFromEnv(redisAddr)
 	engineService := service.NewForecastEngineService(cacheAdapter)
 	brokers := "localhost:19092"
 	if isLocal {
 		brokers = "localhost:9092"
 	}
-	if v := strings.TrimSpace(getenv("KAFKA_BROKERS")); v != "" {
+	if v := strings.TrimSpace(getenv("KAFKA_BROKER")); v != "" {
+		brokers = v
+	} else if v := strings.TrimSpace(getenv("KAFKA_BROKERS")); v != "" {
 		brokers = v
 	}
 	consumer := kafka.NewLedgerCommittedConsumer(strings.Split(brokers, ","), "pfm-forecast-engine-group", engineService)
 	defer func() { _ = consumer.Close() }()
 
-	grpcSrv := grpcadapter.NewForecastGrpcServer(engineService)
+	grpcSrv := grpcadapter.NewForecastGrpcServer(engineService, logger)
 
 	srv := &http.Server{
 		Addr:              grpcPort,
@@ -149,7 +202,7 @@ func run(ctx context.Context, getenv func(string) string) error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		log.Printf("pfm-forecast-engine-go listening on %s (HTTP/2 h2c & gRPC Server Reflection enabled)", grpcPort)
+		logger.Info("listening (HTTP/2 h2c & gRPC Server Reflection enabled)", slog.String("addr", grpcPort))
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}

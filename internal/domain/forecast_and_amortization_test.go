@@ -224,3 +224,82 @@ func BenchmarkForecastAndAmortizationUnder25ms(b *testing.B) {
 		_, _ = sim.Simulate(simInput)
 	}
 }
+
+func TestRunRateForecaster_MonthlyCalculationUnder25ms(t *testing.T) {
+	forecaster := NewRunRateForecaster()
+	in := RunRateInput{
+		TenantID: "t", ReferenceMonth: "2026-04", CurrentDayOfMonth: 15, TotalDaysInMonth: 30,
+		VariableSpendToDate:   decimal.RequireFromString("3200.0000"),
+		SettledFixedExpenses:  decimal.RequireFromString("4100.0000"),
+		CurrentCardInvoices:   decimal.RequireFromString("2900.0000"),
+		ScheduledInstallments: decimal.RequireFromString("1800.0000"),
+		RegularNetIncome:      decimal.RequireFromString("14000.0000"),
+	}
+	var worst time.Duration
+	for i := 0; i < 200; i++ {
+		start := time.Now()
+		if _, err := forecaster.ForecastMonthlyRunRate(in); err != nil {
+			t.Fatal(err)
+		}
+		if d := time.Since(start); d > worst {
+			worst = d
+		}
+	}
+	if worst >= 25*time.Millisecond {
+		t.Fatalf("run-rate SLO violated: worst %v >= 25ms", worst)
+	}
+}
+
+func TestContractSimulator_MaxTermUnder25ms(t *testing.T) {
+	sim := NewContractAmortizationSimulator()
+	for _, sys := range []AmortizationSystem{AmortizationSAC, AmortizationPrice, AmortizationConsorcio} {
+		in := ContractSimulationInput{
+			System: sys, Strategy: StrategyReduceTerm,
+			OutstandingBalance:      decimal.RequireFromString("450000"),
+			RemainingInstallments:   MaxRemainingInstallments,
+			MonthlyInterestRate:     decimal.RequireFromString("0.0079"),
+			ExtraAmortizationAmount: decimal.RequireFromString("50000"),
+		}
+		start := time.Now()
+		if _, err := sim.Simulate(in); err != nil {
+			t.Fatal(err)
+		}
+		if d := time.Since(start); d >= 25*time.Millisecond {
+			t.Fatalf("%s simulation took %v", sys, d)
+		}
+	}
+}
+
+func TestContractSimulator_StrictBounds(t *testing.T) {
+	sim := NewContractAmortizationSimulator()
+	base := func() ContractSimulationInput {
+		return ContractSimulationInput{
+			System: AmortizationPrice, Strategy: StrategyReduceTerm,
+			OutstandingBalance: decimal.NewFromInt(1000), RemainingInstallments: 12,
+			MonthlyInterestRate: decimal.RequireFromString("0.01"),
+		}
+	}
+	cases := map[string]func(*ContractSimulationInput){
+		"zero principal":     func(i *ContractSimulationInput) { i.OutstandingBalance = decimal.Zero },
+		"negative principal": func(i *ContractSimulationInput) { i.OutstandingBalance = decimal.NewFromInt(-1) },
+		"overflow principal": func(i *ContractSimulationInput) { i.OutstandingBalance = decimal.RequireFromString("1000000000.01") },
+		"zero term":          func(i *ContractSimulationInput) { i.RemainingInstallments = 0 },
+		"negative term":      func(i *ContractSimulationInput) { i.RemainingInstallments = -5 },
+		"overflow term":      func(i *ContractSimulationInput) { i.RemainingInstallments = MaxRemainingInstallments + 1 },
+		"negative rate":      func(i *ContractSimulationInput) { i.MonthlyInterestRate = decimal.RequireFromString("-0.01") },
+		"rate above 100%":    func(i *ContractSimulationInput) { i.MonthlyInterestRate = decimal.RequireFromString("1.01") },
+		"negative fees":      func(i *ContractSimulationInput) { i.MonthlyInsuranceAndFees = decimal.NewFromInt(-1) },
+		"negative extra":     func(i *ContractSimulationInput) { i.ExtraAmortizationAmount = decimal.NewFromInt(-1) },
+		"extra >= balance":   func(i *ContractSimulationInput) { i.ExtraAmortizationAmount = decimal.NewFromInt(1000) },
+	}
+	for name, mut := range cases {
+		in := base()
+		mut(&in)
+		if _, err := sim.Simulate(in); err == nil {
+			t.Errorf("%s: expected validation error", name)
+		}
+	}
+	if _, err := sim.Simulate(base()); err != nil {
+		t.Fatalf("valid input rejected: %v", err)
+	}
+}

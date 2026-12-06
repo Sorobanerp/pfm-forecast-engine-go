@@ -2,12 +2,10 @@ package grpcadapter
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
-	"os"
-	"time"
 
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/application/port"
 	"github.com/dantas-pfm/pfm-forecast-engine-go/internal/domain"
@@ -83,54 +81,22 @@ func (b *forecastProtoBridge) SimulateContractAmortization(
 		ContractId:                  out.ContractID,
 		AmortizationSystem:          req.GetAmortizationSystem(),
 		PrepaymentStrategy:          req.GetPrepaymentStrategy(),
-		InstallmentsReduced:         int32(out.InstallmentsReduced),
+		InstallmentsReduced:         int32(out.InstallmentsReduced), // #nosec G115 -- contract installments validated within int32 bounds
 		MonthlyInstallmentReduction: out.MonthlyInstallmentReduction.StringFixed(2),
 		InterestSavingsAmount:       out.InterestSavingsAmount.StringFixed(2),
 		EffectiveRoiPercentage:      out.EffectiveRoiPercentage.StringFixed(2),
 	}, nil
 }
 
-func datadogGrpcLoggingInterceptor(
-	ctx context.Context,
-	req any,
-	info *grpc.UnaryServerInfo,
-	handler grpc.UnaryHandler,
-) (any, error) {
-	start := time.Now()
-	resp, err := handler(ctx, req)
-	level := "DEBUG"
-	errStr := ""
-	if err != nil {
-		level = "ERROR"
-		errStr = err.Error()
+func NewForecastGrpcServer(simulateUseCase port.SimulateContractUseCase, loggers ...*slog.Logger) *ForecastGrpcServer {
+	logger := slog.Default()
+	if len(loggers) > 0 && loggers[0] != nil {
+		logger = loggers[0]
 	}
-	envName := os.Getenv("APP_ENV")
-	if envName == "" {
-		envName = "local"
-	}
-	rawReq, _ := json.Marshal(req)
-	logMap := map[string]any{
-		"timestamp":               time.Now().UTC().Format(time.RFC3339Nano),
-		"level":                   level,
-		"service":                 "pfm-forecast-engine-go",
-		"env":                     envName,
-		"cloudwatch_logs_enabled": false,
-		"dd.trace_id":             fmt.Sprintf("%d", start.UnixNano()),
-		"grpc.method":             info.FullMethod,
-		"duration_ms":             time.Since(start).Milliseconds(),
-		"payload_preview":         observability.MaskSensitivePII(string(rawReq)),
-	}
-	if errStr != "" {
-		logMap["error.stack"] = observability.MaskSensitivePII(errStr)
-	}
-	if rawLog, mErr := json.Marshal(logMap); mErr == nil {
-		_, _ = fmt.Fprintln(os.Stdout, string(rawLog))
-	}
-	return resp, err
-}
-
-func NewForecastGrpcServer(simulateUseCase port.SimulateContractUseCase) *ForecastGrpcServer {
-	grpcSrv := grpc.NewServer(grpc.UnaryInterceptor(datadogGrpcLoggingInterceptor)) // nosemgrep: go.grpc.security.grpc-server-insecure-connection.grpc-server-insecure-connection
+	grpcSrv := grpc.NewServer(
+		grpc.ChainUnaryInterceptor(observability.UnaryServerInterceptor(logger)),
+		grpc.ChainStreamInterceptor(observability.StreamServerInterceptor(logger)),
+	) // nosemgrep: go.grpc.security.grpc-server-insecure-connection.grpc-server-insecure-connection
 	s := &ForecastGrpcServer{
 		simulateUseCase: simulateUseCase,
 		grpcServer:      grpcSrv,
@@ -148,11 +114,33 @@ func (s *ForecastGrpcServer) SimulateContractAmortization(
 	if err != nil {
 		return domain.ContractSimulationOutput{}, err
 	}
-	rate, _ := decimal.NewFromString(defaultZero(req.MonthlyInterestRate))
-	adminRate, _ := decimal.NewFromString(defaultZero(req.ConsorcioAdminFeeRate))
-	readjRate, _ := decimal.NewFromString(defaultZero(req.ConsorcioReadjustmentRate))
-	fees, _ := decimal.NewFromString(defaultZero(req.MonthlyInsuranceAndFees))
-	extra, _ := decimal.NewFromString(defaultZero(req.ExtraAmortizationAmount))
+	parse := func(field, v string) (decimal.Decimal, error) {
+		d, perr := decimal.NewFromString(defaultZero(v))
+		if perr != nil {
+			return decimal.Zero, fmt.Errorf("invalid decimal for %s", field)
+		}
+		return d, nil
+	}
+	rate, err := parse("monthly_interest_rate", req.MonthlyInterestRate)
+	if err != nil {
+		return domain.ContractSimulationOutput{}, err
+	}
+	adminRate, err := parse("consorcio_admin_fee_rate", req.ConsorcioAdminFeeRate)
+	if err != nil {
+		return domain.ContractSimulationOutput{}, err
+	}
+	readjRate, err := parse("consorcio_readjustment_rate", req.ConsorcioReadjustmentRate)
+	if err != nil {
+		return domain.ContractSimulationOutput{}, err
+	}
+	fees, err := parse("monthly_insurance_and_fees", req.MonthlyInsuranceAndFees)
+	if err != nil {
+		return domain.ContractSimulationOutput{}, err
+	}
+	extra, err := parse("extra_amortization_amount", req.ExtraAmortizationAmount)
+	if err != nil {
+		return domain.ContractSimulationOutput{}, err
+	}
 
 	input := domain.ContractSimulationInput{
 		TenantID:                  req.TenantID,

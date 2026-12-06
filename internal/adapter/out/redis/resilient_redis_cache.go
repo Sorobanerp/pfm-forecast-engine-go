@@ -97,9 +97,11 @@ func NewUpstashRedisCacheAdapter(cfg RedisConfig) *ResilientRedisCacheAdapter {
 	}
 }
 
-// NewRedisCacheAdapterFromEnv creates an Upstash Redis/Valkey RESP3 adapter from environment variables.
+// NewRedisCacheAdapterFromEnv creates an ElastiCache Valkey / Redis RESP3 adapter from environment variables.
 func NewRedisCacheAdapterFromEnv(addr string) *ResilientRedisCacheAdapter {
-	useTLS := strings.EqualFold(strings.TrimSpace(os.Getenv("REDIS_TLS")), "true") || strings.HasPrefix(addr, "rediss://")
+	useTLS := strings.EqualFold(strings.TrimSpace(os.Getenv("REDIS_TLS")), "true") ||
+		strings.HasPrefix(addr, "rediss://") ||
+		strings.Contains(addr, ".cache.amazonaws.com")
 	return NewUpstashRedisCacheAdapter(RedisConfig{
 		Addr:     addr,
 		Password: os.Getenv("REDIS_PASSWORD"),
