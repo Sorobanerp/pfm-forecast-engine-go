@@ -21,9 +21,6 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	UserProfileService_GetUserProfile_FullMethodName         = "/pfm.v1.UserProfileService/GetUserProfile"
 	UserProfileService_UpdateUserProfile_FullMethodName      = "/pfm.v1.UserProfileService/UpdateUserProfile"
-	UserProfileService_ListFamilyMembers_FullMethodName      = "/pfm.v1.UserProfileService/ListFamilyMembers"
-	UserProfileService_InviteFamilyMember_FullMethodName     = "/pfm.v1.UserProfileService/InviteFamilyMember"
-	UserProfileService_RemoveFamilyMember_FullMethodName     = "/pfm.v1.UserProfileService/RemoveFamilyMember"
 	UserProfileService_GetCategoryBudgets_FullMethodName     = "/pfm.v1.UserProfileService/GetCategoryBudgets"
 	UserProfileService_SetCategoryBudget_FullMethodName      = "/pfm.v1.UserProfileService/SetCategoryBudget"
 	UserProfileService_SetCardPdfPassword_FullMethodName     = "/pfm.v1.UserProfileService/SetCardPdfPassword"
@@ -35,16 +32,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type UserProfileServiceClient interface {
-	// Retrieves user profile within the tenant.
+	// Retrieves the single-owner (PF or PJ) profile within the tenant.
 	GetUserProfile(ctx context.Context, in *GetUserProfileRequest, opts ...grpc.CallOption) (*GetUserProfileResponse, error)
-	// Updates user profile information.
+	// Updates the single-owner profile information.
 	UpdateUserProfile(ctx context.Context, in *UpdateUserProfileRequest, opts ...grpc.CallOption) (*UpdateUserProfileResponse, error)
-	// Lists all members within a tenant's family account.
-	ListFamilyMembers(ctx context.Context, in *ListFamilyMembersRequest, opts ...grpc.CallOption) (*ListFamilyMembersResponse, error)
-	// Invites a new family member with a specified role (OWNER, MEMBER, VIEWER).
-	InviteFamilyMember(ctx context.Context, in *InviteFamilyMemberRequest, opts ...grpc.CallOption) (*InviteFamilyMemberResponse, error)
-	// Removes a member from the tenant's family account.
-	RemoveFamilyMember(ctx context.Context, in *RemoveFamilyMemberRequest, opts ...grpc.CallOption) (*RemoveFamilyMemberResponse, error)
 	// Retrieves category budget caps and alert thresholds.
 	GetCategoryBudgets(ctx context.Context, in *GetCategoryBudgetsRequest, opts ...grpc.CallOption) (*GetCategoryBudgetsResponse, error)
 	// Sets or updates a category budget cap.
@@ -79,36 +70,6 @@ func (c *userProfileServiceClient) UpdateUserProfile(ctx context.Context, in *Up
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpdateUserProfileResponse)
 	err := c.cc.Invoke(ctx, UserProfileService_UpdateUserProfile_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *userProfileServiceClient) ListFamilyMembers(ctx context.Context, in *ListFamilyMembersRequest, opts ...grpc.CallOption) (*ListFamilyMembersResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListFamilyMembersResponse)
-	err := c.cc.Invoke(ctx, UserProfileService_ListFamilyMembers_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *userProfileServiceClient) InviteFamilyMember(ctx context.Context, in *InviteFamilyMemberRequest, opts ...grpc.CallOption) (*InviteFamilyMemberResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InviteFamilyMemberResponse)
-	err := c.cc.Invoke(ctx, UserProfileService_InviteFamilyMember_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *userProfileServiceClient) RemoveFamilyMember(ctx context.Context, in *RemoveFamilyMemberRequest, opts ...grpc.CallOption) (*RemoveFamilyMemberResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RemoveFamilyMemberResponse)
-	err := c.cc.Invoke(ctx, UserProfileService_RemoveFamilyMember_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -169,16 +130,10 @@ func (c *userProfileServiceClient) RequestCryptoShredding(ctx context.Context, i
 // All implementations must embed UnimplementedUserProfileServiceServer
 // for forward compatibility.
 type UserProfileServiceServer interface {
-	// Retrieves user profile within the tenant.
+	// Retrieves the single-owner (PF or PJ) profile within the tenant.
 	GetUserProfile(context.Context, *GetUserProfileRequest) (*GetUserProfileResponse, error)
-	// Updates user profile information.
+	// Updates the single-owner profile information.
 	UpdateUserProfile(context.Context, *UpdateUserProfileRequest) (*UpdateUserProfileResponse, error)
-	// Lists all members within a tenant's family account.
-	ListFamilyMembers(context.Context, *ListFamilyMembersRequest) (*ListFamilyMembersResponse, error)
-	// Invites a new family member with a specified role (OWNER, MEMBER, VIEWER).
-	InviteFamilyMember(context.Context, *InviteFamilyMemberRequest) (*InviteFamilyMemberResponse, error)
-	// Removes a member from the tenant's family account.
-	RemoveFamilyMember(context.Context, *RemoveFamilyMemberRequest) (*RemoveFamilyMemberResponse, error)
 	// Retrieves category budget caps and alert thresholds.
 	GetCategoryBudgets(context.Context, *GetCategoryBudgetsRequest) (*GetCategoryBudgetsResponse, error)
 	// Sets or updates a category budget cap.
@@ -204,15 +159,6 @@ func (UnimplementedUserProfileServiceServer) GetUserProfile(context.Context, *Ge
 }
 func (UnimplementedUserProfileServiceServer) UpdateUserProfile(context.Context, *UpdateUserProfileRequest) (*UpdateUserProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateUserProfile not implemented")
-}
-func (UnimplementedUserProfileServiceServer) ListFamilyMembers(context.Context, *ListFamilyMembersRequest) (*ListFamilyMembersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListFamilyMembers not implemented")
-}
-func (UnimplementedUserProfileServiceServer) InviteFamilyMember(context.Context, *InviteFamilyMemberRequest) (*InviteFamilyMemberResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method InviteFamilyMember not implemented")
-}
-func (UnimplementedUserProfileServiceServer) RemoveFamilyMember(context.Context, *RemoveFamilyMemberRequest) (*RemoveFamilyMemberResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RemoveFamilyMember not implemented")
 }
 func (UnimplementedUserProfileServiceServer) GetCategoryBudgets(context.Context, *GetCategoryBudgetsRequest) (*GetCategoryBudgetsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetCategoryBudgets not implemented")
@@ -282,60 +228,6 @@ func _UserProfileService_UpdateUserProfile_Handler(srv interface{}, ctx context.
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(UserProfileServiceServer).UpdateUserProfile(ctx, req.(*UpdateUserProfileRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _UserProfileService_ListFamilyMembers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListFamilyMembersRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(UserProfileServiceServer).ListFamilyMembers(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: UserProfileService_ListFamilyMembers_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UserProfileServiceServer).ListFamilyMembers(ctx, req.(*ListFamilyMembersRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _UserProfileService_InviteFamilyMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(InviteFamilyMemberRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(UserProfileServiceServer).InviteFamilyMember(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: UserProfileService_InviteFamilyMember_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UserProfileServiceServer).InviteFamilyMember(ctx, req.(*InviteFamilyMemberRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _UserProfileService_RemoveFamilyMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RemoveFamilyMemberRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(UserProfileServiceServer).RemoveFamilyMember(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: UserProfileService_RemoveFamilyMember_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UserProfileServiceServer).RemoveFamilyMember(ctx, req.(*RemoveFamilyMemberRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -444,18 +336,6 @@ var UserProfileService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateUserProfile",
 			Handler:    _UserProfileService_UpdateUserProfile_Handler,
-		},
-		{
-			MethodName: "ListFamilyMembers",
-			Handler:    _UserProfileService_ListFamilyMembers_Handler,
-		},
-		{
-			MethodName: "InviteFamilyMember",
-			Handler:    _UserProfileService_InviteFamilyMember_Handler,
-		},
-		{
-			MethodName: "RemoveFamilyMember",
-			Handler:    _UserProfileService_RemoveFamilyMember_Handler,
 		},
 		{
 			MethodName: "GetCategoryBudgets",
