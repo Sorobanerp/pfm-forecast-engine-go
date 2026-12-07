@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const DefaultOtlpEndpoint = "http://datadog-agent.monitoring.svc.cluster.local:4318"
+const DefaultOtlpEndpoint = "https://otel-collector.pfm.internal:4318"
 
 var (
 	ErrInvalidTenantID   = errors.New("missing or invalid tenant_id UUID")

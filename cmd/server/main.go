@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"io"
@@ -99,14 +100,14 @@ func newMux(grpcSrv *grpcadapter.ForecastGrpcServer) *http.ServeMux {
 		_, _ = w.Write(healthResponseBytes) // nosemgrep: go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
 	})
 	mux.HandleFunc("POST /pfm.v1.ForecastService/SimulateContractAmortization", func(w http.ResponseWriter, r *http.Request) {
-		authTenant := strings.TrimSpace(r.Header.Get(observability.TenantIDHeader))
-		if authTenant == "" {
-			authTenant = observability.TenantIDFromContext(r.Context())
-		}
-		validatedAuthTenant, authErr := observability.ValidateTenantUUID(authTenant)
+		validatedAuthTenant, authErr := observability.AuthenticateHTTPRequest(r)
 		if authErr != nil {
+			statusCode := http.StatusUnauthorized
+			if errors.Is(authErr, observability.ErrForbiddenTenant) {
+				statusCode = http.StatusForbidden
+			}
 			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusUnauthorized)
+			w.WriteHeader(statusCode)
 			_ = json.NewEncoder(w).Encode(map[string]string{"error": authErr.Error()})
 			return
 		}
@@ -195,7 +196,8 @@ func run(ctx context.Context, getenv func(string) string) error {
 	}
 	_ = otel.Tracer("pfm-forecast-engine-go")
 
-	isLocal := strings.EqualFold(strings.TrimSpace(getenv("APP_ENV")), "local")
+	envLower := strings.ToLower(strings.TrimSpace(getenv("APP_ENV")))
+	isLocal := envLower == "local" || envLower == "development"
 	redisAddr := getenv("REDIS_ADDR")
 	if redisAddr == "" {
 		if isLocal {
@@ -226,10 +228,25 @@ func run(ctx context.Context, getenv func(string) string) error {
 		Addr:              grpcPort,
 		Handler:           newH2CMultiplexHandler(grpcSrv),
 		ReadHeaderTimeout: 3 * time.Second,
+		TLSConfig:         &tls.Config{MinVersion: tls.VersionTLS12},
+	}
+
+	tlsCert := strings.TrimSpace(getenv("TLS_CERT_FILE"))
+	tlsKey := strings.TrimSpace(getenv("TLS_KEY_FILE"))
+	if !isLocal && strings.EqualFold(strings.TrimSpace(getenv("REQUIRE_TLS")), "true") && (tlsCert == "" || tlsKey == "") {
+		grpcSrv.GracefulStop()
+		return errors.New("REQUIRE_TLS=true requires TLS_CERT_FILE and TLS_KEY_FILE")
 	}
 
 	errCh := make(chan error, 1)
 	go func() {
+		if tlsCert != "" && tlsKey != "" {
+			logger.Info("listening (HTTPS/TLS 1.2+ & gRPC enabled)", slog.String("addr", grpcPort))
+			if err := srv.ListenAndServeTLS(tlsCert, tlsKey); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				errCh <- err
+			}
+			return
+		}
 		logger.Info("listening (HTTP/2 h2c & gRPC Server Reflection enabled)", slog.String("addr", grpcPort))
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err

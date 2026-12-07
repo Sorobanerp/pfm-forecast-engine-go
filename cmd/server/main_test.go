@@ -47,7 +47,7 @@ func TestResolveGrpcAddr(t *testing.T) {
 }
 
 func TestMuxRoutes(t *testing.T) {
-	t.Parallel()
+	t.Setenv("APP_ENV", "local")
 	mux := newMux(grpcadapter.NewForecastGrpcServer(service.NewForecastEngineService(nil)))
 	valid := `{"tenant_id":"` + mainTestTenantA + `","contract_id":"c","amortization_system":"SAC","outstanding_balance":"1200.00","remaining_installments":12,"monthly_interest_rate":"0.01"}`
 	crossTenant := `{"tenant_id":"` + mainTestTenantB + `","contract_id":"c","amortization_system":"SAC","outstanding_balance":"1200.00","remaining_installments":12,"monthly_interest_rate":"0.01"}`
@@ -59,7 +59,7 @@ func TestMuxRoutes(t *testing.T) {
 	}{
 		{"health", http.MethodGet, "/health", "", "", http.StatusOK, `"status":"UP"`},
 		{"simulate ok", http.MethodPost, "/pfm.v1.ForecastService/SimulateContractAmortization", valid, mainTestTenantA, http.StatusOK, `"installments_reduced":0`},
-		{"missing auth tenant", http.MethodPost, "/pfm.v1.ForecastService/SimulateContractAmortization", valid, "", http.StatusUnauthorized, "tenant_id UUID"},
+		{"missing auth tenant", http.MethodPost, "/pfm.v1.ForecastService/SimulateContractAmortization", valid, "", http.StatusUnauthorized, "authentication credentials"},
 		{"invalid auth tenant", http.MethodPost, "/pfm.v1.ForecastService/SimulateContractAmortization", valid, "bad-uuid", http.StatusUnauthorized, "tenant_id UUID"},
 		{"cross tenant rejected", http.MethodPost, "/pfm.v1.ForecastService/SimulateContractAmortization", crossTenant, mainTestTenantA, http.StatusForbidden, "cross-tenant"},
 		{"invalid body tenant", http.MethodPost, "/pfm.v1.ForecastService/SimulateContractAmortization", badTenantBody, mainTestTenantA, http.StatusBadRequest, "tenant_id UUID"},
@@ -69,7 +69,6 @@ func TestMuxRoutes(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
 			rec := httptest.NewRecorder()
 			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
 			if tt.tenantHdr != "" {
