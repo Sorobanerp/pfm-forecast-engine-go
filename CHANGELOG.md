@@ -6,6 +6,10 @@ Todas as alterações notáveis neste repositório são documentadas neste arqui
 
 ## [Unreleased]
 
+---
+
+## [2.1.0] - 2026-12-07
+
 ### Security
 - **Autenticação East-West Fail-Closed & TLS (`internal/observability/auth.go`, `cmd/server/main.go`):** Verificação criptográfica de Bearer JWT HS256 (`exp`, `nbf`, `iss`, `aud`, `tenant_id`) ou `EAST_WEST_SERVICE_TOKEN` no endpoint `POST /pfm.v1.ForecastService/SimulateContractAmortization` fora de `APP_ENV=local|development`, rejeitando headers não autenticados (`401`) e divergências de tenant (`403`); suporte a TLS 1.2+ (`TLS_CERT_FILE`/`TLS_KEY_FILE`/`REQUIRE_TLS`) e `DefaultOtlpEndpoint` padrão em HTTPS.
 
