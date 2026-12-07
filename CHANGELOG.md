@@ -6,9 +6,17 @@ Todas as alterações notáveis neste repositório são documentadas neste arqui
 
 ## [Unreleased]
 
+---
+
+## [2.0.0] - 2026-12-06
+
+### Breaking Changes
+- **Domínio Single-Owner (PF / PJ):** Sincronizados os stubs Protobuf/gRPC de `pfm-contracts` (`pkg/contracts/pfmv1/`), removendo tipos e RPCs de família/membros/convites (`FamilyRole`, `FamilyMember`, `InviteFamilyMember`, `ListFamilyMembers`, `RemoveFamilyMember`) e adotando `AccountHolderType` (`PF` | `PJ`) e `SUBSCRIPTION_PLAN_BUSINESS_PJ`.
+- Atualizada a validação de quotas de projeção preditiva (`ValidateForecastQuota`) de `FAMILY_PLUS` para `BUSINESS_PJ`.
+
 ### Added
 - Compatibilidade do adaptador de cache com **Upstash Redis / Valkey Serverless (`TLS` + `RESP3`)** via `NewUpstashRedisCacheAdapter` e `NewRedisCacheAdapterFromEnv`.
-- Validação de quotas por plano do tenant (`ValidateForecastQuota` / `RecalculateMonthlyForecastForPlan`: `FREE` bloqueado para projeção preditiva; `INDIVIDUAL_PRO` e `FAMILY_PLUS` até 90 dias).
+- Validação de quotas por plano do tenant (`ValidateForecastQuota` / `RecalculateMonthlyForecastForPlan`: `FREE` bloqueado para projeção preditiva; `INDIVIDUAL_PRO` e `BUSINESS_PJ` até 90 dias).
 - Padronização de governança DevEx (`README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`) e workflow de validação de **Conventional Commits** em Pull Requests para `develop` e `main`.
 
 ---
