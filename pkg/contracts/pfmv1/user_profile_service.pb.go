@@ -21,70 +21,69 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type FamilyRole int32
+type AccountHolderType int32
 
 const (
-	FamilyRole_FAMILY_ROLE_UNSPECIFIED FamilyRole = 0
-	FamilyRole_FAMILY_ROLE_OWNER       FamilyRole = 1
-	FamilyRole_FAMILY_ROLE_MEMBER      FamilyRole = 2
-	FamilyRole_FAMILY_ROLE_VIEWER      FamilyRole = 3
+	AccountHolderType_ACCOUNT_HOLDER_TYPE_UNSPECIFIED AccountHolderType = 0
+	AccountHolderType_ACCOUNT_HOLDER_TYPE_PF          AccountHolderType = 1
+	AccountHolderType_ACCOUNT_HOLDER_TYPE_PJ          AccountHolderType = 2
 )
 
-// Enum value maps for FamilyRole.
+// Enum value maps for AccountHolderType.
 var (
-	FamilyRole_name = map[int32]string{
-		0: "FAMILY_ROLE_UNSPECIFIED",
-		1: "FAMILY_ROLE_OWNER",
-		2: "FAMILY_ROLE_MEMBER",
-		3: "FAMILY_ROLE_VIEWER",
+	AccountHolderType_name = map[int32]string{
+		0: "ACCOUNT_HOLDER_TYPE_UNSPECIFIED",
+		1: "ACCOUNT_HOLDER_TYPE_PF",
+		2: "ACCOUNT_HOLDER_TYPE_PJ",
 	}
-	FamilyRole_value = map[string]int32{
-		"FAMILY_ROLE_UNSPECIFIED": 0,
-		"FAMILY_ROLE_OWNER":       1,
-		"FAMILY_ROLE_MEMBER":      2,
-		"FAMILY_ROLE_VIEWER":      3,
+	AccountHolderType_value = map[string]int32{
+		"ACCOUNT_HOLDER_TYPE_UNSPECIFIED": 0,
+		"ACCOUNT_HOLDER_TYPE_PF":          1,
+		"ACCOUNT_HOLDER_TYPE_PJ":          2,
 	}
 )
 
-func (x FamilyRole) Enum() *FamilyRole {
-	p := new(FamilyRole)
+func (x AccountHolderType) Enum() *AccountHolderType {
+	p := new(AccountHolderType)
 	*p = x
 	return p
 }
 
-func (x FamilyRole) String() string {
+func (x AccountHolderType) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (FamilyRole) Descriptor() protoreflect.EnumDescriptor {
+func (AccountHolderType) Descriptor() protoreflect.EnumDescriptor {
 	return file_pfm_v1_user_profile_service_proto_enumTypes[0].Descriptor()
 }
 
-func (FamilyRole) Type() protoreflect.EnumType {
+func (AccountHolderType) Type() protoreflect.EnumType {
 	return &file_pfm_v1_user_profile_service_proto_enumTypes[0]
 }
 
-func (x FamilyRole) Number() protoreflect.EnumNumber {
+func (x AccountHolderType) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use FamilyRole.Descriptor instead.
-func (FamilyRole) EnumDescriptor() ([]byte, []int) {
+// Deprecated: Use AccountHolderType.Descriptor instead.
+func (AccountHolderType) EnumDescriptor() ([]byte, []int) {
 	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{0}
 }
 
 type UserProfile struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	UserId            string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	TenantId          string                 `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	FullName          string                 `protobuf:"bytes,3,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
-	Email             string                 `protobuf:"bytes,4,opt,name=email,proto3" json:"email,omitempty"`
-	Role              FamilyRole             `protobuf:"varint,5,opt,name=role,proto3,enum=pfm.v1.FamilyRole" json:"role,omitempty"`
-	SpendingAllowance string                 `protobuf:"bytes,6,opt,name=spending_allowance,json=spendingAllowance,proto3" json:"spending_allowance,omitempty"`
-	CreatedAt         string                 `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt         string                 `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	OwnerUserId   string                 `protobuf:"bytes,2,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
+	HolderType    AccountHolderType      `protobuf:"varint,3,opt,name=holder_type,json=holderType,proto3,enum=pfm.v1.AccountHolderType" json:"holder_type,omitempty"`
+	DocumentHash  string                 `protobuf:"bytes,4,opt,name=document_hash,json=documentHash,proto3" json:"document_hash,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,5,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Email         string                 `protobuf:"bytes,6,opt,name=email,proto3" json:"email,omitempty"`
+	Plan          string                 `protobuf:"bytes,7,opt,name=plan,proto3" json:"plan,omitempty"`
+	Status        string                 `protobuf:"bytes,8,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     string                 `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UserProfile) Reset() {
@@ -117,13 +116,6 @@ func (*UserProfile) Descriptor() ([]byte, []int) {
 	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *UserProfile) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
 func (x *UserProfile) GetTenantId() string {
 	if x != nil {
 		return x.TenantId
@@ -131,9 +123,30 @@ func (x *UserProfile) GetTenantId() string {
 	return ""
 }
 
-func (x *UserProfile) GetFullName() string {
+func (x *UserProfile) GetOwnerUserId() string {
 	if x != nil {
-		return x.FullName
+		return x.OwnerUserId
+	}
+	return ""
+}
+
+func (x *UserProfile) GetHolderType() AccountHolderType {
+	if x != nil {
+		return x.HolderType
+	}
+	return AccountHolderType_ACCOUNT_HOLDER_TYPE_UNSPECIFIED
+}
+
+func (x *UserProfile) GetDocumentHash() string {
+	if x != nil {
+		return x.DocumentHash
+	}
+	return ""
+}
+
+func (x *UserProfile) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
 	}
 	return ""
 }
@@ -145,16 +158,16 @@ func (x *UserProfile) GetEmail() string {
 	return ""
 }
 
-func (x *UserProfile) GetRole() FamilyRole {
+func (x *UserProfile) GetPlan() string {
 	if x != nil {
-		return x.Role
+		return x.Plan
 	}
-	return FamilyRole_FAMILY_ROLE_UNSPECIFIED
+	return ""
 }
 
-func (x *UserProfile) GetSpendingAllowance() string {
+func (x *UserProfile) GetStatus() string {
 	if x != nil {
-		return x.SpendingAllowance
+		return x.Status
 	}
 	return ""
 }
@@ -176,7 +189,7 @@ func (x *UserProfile) GetUpdatedAt() string {
 type GetUserProfileRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	OwnerUserId   string                 `protobuf:"bytes,2,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -218,9 +231,9 @@ func (x *GetUserProfileRequest) GetTenantId() string {
 	return ""
 }
 
-func (x *GetUserProfileRequest) GetUserId() string {
+func (x *GetUserProfileRequest) GetOwnerUserId() string {
 	if x != nil {
-		return x.UserId
+		return x.OwnerUserId
 	}
 	return ""
 }
@@ -272,8 +285,9 @@ func (x *GetUserProfileResponse) GetProfile() *UserProfile {
 type UpdateUserProfileRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	FullName      string                 `protobuf:"bytes,3,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
+	OwnerUserId   string                 `protobuf:"bytes,2,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	HolderType    AccountHolderType      `protobuf:"varint,4,opt,name=holder_type,json=holderType,proto3,enum=pfm.v1.AccountHolderType" json:"holder_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -315,18 +329,25 @@ func (x *UpdateUserProfileRequest) GetTenantId() string {
 	return ""
 }
 
-func (x *UpdateUserProfileRequest) GetUserId() string {
+func (x *UpdateUserProfileRequest) GetOwnerUserId() string {
 	if x != nil {
-		return x.UserId
+		return x.OwnerUserId
 	}
 	return ""
 }
 
-func (x *UpdateUserProfileRequest) GetFullName() string {
+func (x *UpdateUserProfileRequest) GetDisplayName() string {
 	if x != nil {
-		return x.FullName
+		return x.DisplayName
 	}
 	return ""
+}
+
+func (x *UpdateUserProfileRequest) GetHolderType() AccountHolderType {
+	if x != nil {
+		return x.HolderType
+	}
+	return AccountHolderType_ACCOUNT_HOLDER_TYPE_UNSPECIFIED
 }
 
 type UpdateUserProfileResponse struct {
@@ -373,450 +394,6 @@ func (x *UpdateUserProfileResponse) GetProfile() *UserProfile {
 	return nil
 }
 
-type FamilyMember struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	MemberId          string                 `protobuf:"bytes,1,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
-	TenantId          string                 `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	Email             string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	FullName          string                 `protobuf:"bytes,4,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
-	Role              FamilyRole             `protobuf:"varint,5,opt,name=role,proto3,enum=pfm.v1.FamilyRole" json:"role,omitempty"`
-	SpendingAllowance string                 `protobuf:"bytes,6,opt,name=spending_allowance,json=spendingAllowance,proto3" json:"spending_allowance,omitempty"`
-	Status            string                 `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"`
-	InvitedAt         string                 `protobuf:"bytes,8,opt,name=invited_at,json=invitedAt,proto3" json:"invited_at,omitempty"`
-	JoinedAt          string                 `protobuf:"bytes,9,opt,name=joined_at,json=joinedAt,proto3" json:"joined_at,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
-}
-
-func (x *FamilyMember) Reset() {
-	*x = FamilyMember{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FamilyMember) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FamilyMember) ProtoMessage() {}
-
-func (x *FamilyMember) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FamilyMember.ProtoReflect.Descriptor instead.
-func (*FamilyMember) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *FamilyMember) GetMemberId() string {
-	if x != nil {
-		return x.MemberId
-	}
-	return ""
-}
-
-func (x *FamilyMember) GetTenantId() string {
-	if x != nil {
-		return x.TenantId
-	}
-	return ""
-}
-
-func (x *FamilyMember) GetEmail() string {
-	if x != nil {
-		return x.Email
-	}
-	return ""
-}
-
-func (x *FamilyMember) GetFullName() string {
-	if x != nil {
-		return x.FullName
-	}
-	return ""
-}
-
-func (x *FamilyMember) GetRole() FamilyRole {
-	if x != nil {
-		return x.Role
-	}
-	return FamilyRole_FAMILY_ROLE_UNSPECIFIED
-}
-
-func (x *FamilyMember) GetSpendingAllowance() string {
-	if x != nil {
-		return x.SpendingAllowance
-	}
-	return ""
-}
-
-func (x *FamilyMember) GetStatus() string {
-	if x != nil {
-		return x.Status
-	}
-	return ""
-}
-
-func (x *FamilyMember) GetInvitedAt() string {
-	if x != nil {
-		return x.InvitedAt
-	}
-	return ""
-}
-
-func (x *FamilyMember) GetJoinedAt() string {
-	if x != nil {
-		return x.JoinedAt
-	}
-	return ""
-}
-
-type ListFamilyMembersRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListFamilyMembersRequest) Reset() {
-	*x = ListFamilyMembersRequest{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListFamilyMembersRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListFamilyMembersRequest) ProtoMessage() {}
-
-func (x *ListFamilyMembersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListFamilyMembersRequest.ProtoReflect.Descriptor instead.
-func (*ListFamilyMembersRequest) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *ListFamilyMembersRequest) GetTenantId() string {
-	if x != nil {
-		return x.TenantId
-	}
-	return ""
-}
-
-type ListFamilyMembersResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Members       []*FamilyMember        `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListFamilyMembersResponse) Reset() {
-	*x = ListFamilyMembersResponse{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListFamilyMembersResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListFamilyMembersResponse) ProtoMessage() {}
-
-func (x *ListFamilyMembersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListFamilyMembersResponse.ProtoReflect.Descriptor instead.
-func (*ListFamilyMembersResponse) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *ListFamilyMembersResponse) GetMembers() []*FamilyMember {
-	if x != nil {
-		return x.Members
-	}
-	return nil
-}
-
-type InviteFamilyMemberRequest struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	TenantId          string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	Email             string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
-	FullName          string                 `protobuf:"bytes,3,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
-	Role              FamilyRole             `protobuf:"varint,4,opt,name=role,proto3,enum=pfm.v1.FamilyRole" json:"role,omitempty"`
-	SpendingAllowance string                 `protobuf:"bytes,5,opt,name=spending_allowance,json=spendingAllowance,proto3" json:"spending_allowance,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
-}
-
-func (x *InviteFamilyMemberRequest) Reset() {
-	*x = InviteFamilyMemberRequest{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InviteFamilyMemberRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InviteFamilyMemberRequest) ProtoMessage() {}
-
-func (x *InviteFamilyMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InviteFamilyMemberRequest.ProtoReflect.Descriptor instead.
-func (*InviteFamilyMemberRequest) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *InviteFamilyMemberRequest) GetTenantId() string {
-	if x != nil {
-		return x.TenantId
-	}
-	return ""
-}
-
-func (x *InviteFamilyMemberRequest) GetEmail() string {
-	if x != nil {
-		return x.Email
-	}
-	return ""
-}
-
-func (x *InviteFamilyMemberRequest) GetFullName() string {
-	if x != nil {
-		return x.FullName
-	}
-	return ""
-}
-
-func (x *InviteFamilyMemberRequest) GetRole() FamilyRole {
-	if x != nil {
-		return x.Role
-	}
-	return FamilyRole_FAMILY_ROLE_UNSPECIFIED
-}
-
-func (x *InviteFamilyMemberRequest) GetSpendingAllowance() string {
-	if x != nil {
-		return x.SpendingAllowance
-	}
-	return ""
-}
-
-type InviteFamilyMemberResponse struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Member          *FamilyMember          `protobuf:"bytes,1,opt,name=member,proto3" json:"member,omitempty"`
-	InvitationToken string                 `protobuf:"bytes,2,opt,name=invitation_token,json=invitationToken,proto3" json:"invitation_token,omitempty"`
-	ExpiresAt       string                 `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *InviteFamilyMemberResponse) Reset() {
-	*x = InviteFamilyMemberResponse{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InviteFamilyMemberResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InviteFamilyMemberResponse) ProtoMessage() {}
-
-func (x *InviteFamilyMemberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InviteFamilyMemberResponse.ProtoReflect.Descriptor instead.
-func (*InviteFamilyMemberResponse) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *InviteFamilyMemberResponse) GetMember() *FamilyMember {
-	if x != nil {
-		return x.Member
-	}
-	return nil
-}
-
-func (x *InviteFamilyMemberResponse) GetInvitationToken() string {
-	if x != nil {
-		return x.InvitationToken
-	}
-	return ""
-}
-
-func (x *InviteFamilyMemberResponse) GetExpiresAt() string {
-	if x != nil {
-		return x.ExpiresAt
-	}
-	return ""
-}
-
-type RemoveFamilyMemberRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	MemberId      string                 `protobuf:"bytes,2,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemoveFamilyMemberRequest) Reset() {
-	*x = RemoveFamilyMemberRequest{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RemoveFamilyMemberRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RemoveFamilyMemberRequest) ProtoMessage() {}
-
-func (x *RemoveFamilyMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[10]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RemoveFamilyMemberRequest.ProtoReflect.Descriptor instead.
-func (*RemoveFamilyMemberRequest) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{10}
-}
-
-func (x *RemoveFamilyMemberRequest) GetTenantId() string {
-	if x != nil {
-		return x.TenantId
-	}
-	return ""
-}
-
-func (x *RemoveFamilyMemberRequest) GetMemberId() string {
-	if x != nil {
-		return x.MemberId
-	}
-	return ""
-}
-
-type RemoveFamilyMemberResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	MemberId      string                 `protobuf:"bytes,2,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
-	Removed       bool                   `protobuf:"varint,3,opt,name=removed,proto3" json:"removed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemoveFamilyMemberResponse) Reset() {
-	*x = RemoveFamilyMemberResponse{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[11]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RemoveFamilyMemberResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RemoveFamilyMemberResponse) ProtoMessage() {}
-
-func (x *RemoveFamilyMemberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[11]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RemoveFamilyMemberResponse.ProtoReflect.Descriptor instead.
-func (*RemoveFamilyMemberResponse) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *RemoveFamilyMemberResponse) GetTenantId() string {
-	if x != nil {
-		return x.TenantId
-	}
-	return ""
-}
-
-func (x *RemoveFamilyMemberResponse) GetMemberId() string {
-	if x != nil {
-		return x.MemberId
-	}
-	return ""
-}
-
-func (x *RemoveFamilyMemberResponse) GetRemoved() bool {
-	if x != nil {
-		return x.Removed
-	}
-	return false
-}
-
 type CategoryBudget struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	CategoryId               string                 `protobuf:"bytes,1,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
@@ -829,7 +406,7 @@ type CategoryBudget struct {
 
 func (x *CategoryBudget) Reset() {
 	*x = CategoryBudget{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[12]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -841,7 +418,7 @@ func (x *CategoryBudget) String() string {
 func (*CategoryBudget) ProtoMessage() {}
 
 func (x *CategoryBudget) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[12]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -854,7 +431,7 @@ func (x *CategoryBudget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CategoryBudget.ProtoReflect.Descriptor instead.
 func (*CategoryBudget) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{12}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CategoryBudget) GetCategoryId() string {
@@ -894,7 +471,7 @@ type GetCategoryBudgetsRequest struct {
 
 func (x *GetCategoryBudgetsRequest) Reset() {
 	*x = GetCategoryBudgetsRequest{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[13]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -906,7 +483,7 @@ func (x *GetCategoryBudgetsRequest) String() string {
 func (*GetCategoryBudgetsRequest) ProtoMessage() {}
 
 func (x *GetCategoryBudgetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[13]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -919,7 +496,7 @@ func (x *GetCategoryBudgetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCategoryBudgetsRequest.ProtoReflect.Descriptor instead.
 func (*GetCategoryBudgetsRequest) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{13}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetCategoryBudgetsRequest) GetTenantId() string {
@@ -938,7 +515,7 @@ type GetCategoryBudgetsResponse struct {
 
 func (x *GetCategoryBudgetsResponse) Reset() {
 	*x = GetCategoryBudgetsResponse{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[14]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -950,7 +527,7 @@ func (x *GetCategoryBudgetsResponse) String() string {
 func (*GetCategoryBudgetsResponse) ProtoMessage() {}
 
 func (x *GetCategoryBudgetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[14]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -963,7 +540,7 @@ func (x *GetCategoryBudgetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCategoryBudgetsResponse.ProtoReflect.Descriptor instead.
 func (*GetCategoryBudgetsResponse) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{14}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetCategoryBudgetsResponse) GetBudgets() []*CategoryBudget {
@@ -986,7 +563,7 @@ type SetCategoryBudgetRequest struct {
 
 func (x *SetCategoryBudgetRequest) Reset() {
 	*x = SetCategoryBudgetRequest{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[15]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -998,7 +575,7 @@ func (x *SetCategoryBudgetRequest) String() string {
 func (*SetCategoryBudgetRequest) ProtoMessage() {}
 
 func (x *SetCategoryBudgetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[15]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1011,7 +588,7 @@ func (x *SetCategoryBudgetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCategoryBudgetRequest.ProtoReflect.Descriptor instead.
 func (*SetCategoryBudgetRequest) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{15}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SetCategoryBudgetRequest) GetTenantId() string {
@@ -1058,7 +635,7 @@ type SetCategoryBudgetResponse struct {
 
 func (x *SetCategoryBudgetResponse) Reset() {
 	*x = SetCategoryBudgetResponse{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[16]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1070,7 +647,7 @@ func (x *SetCategoryBudgetResponse) String() string {
 func (*SetCategoryBudgetResponse) ProtoMessage() {}
 
 func (x *SetCategoryBudgetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[16]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1083,7 +660,7 @@ func (x *SetCategoryBudgetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCategoryBudgetResponse.ProtoReflect.Descriptor instead.
 func (*SetCategoryBudgetResponse) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{16}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SetCategoryBudgetResponse) GetBudget() *CategoryBudget {
@@ -1104,7 +681,7 @@ type SetCardPdfPasswordRequest struct {
 
 func (x *SetCardPdfPasswordRequest) Reset() {
 	*x = SetCardPdfPasswordRequest{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[17]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1116,7 +693,7 @@ func (x *SetCardPdfPasswordRequest) String() string {
 func (*SetCardPdfPasswordRequest) ProtoMessage() {}
 
 func (x *SetCardPdfPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[17]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1129,7 +706,7 @@ func (x *SetCardPdfPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCardPdfPasswordRequest.ProtoReflect.Descriptor instead.
 func (*SetCardPdfPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{17}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SetCardPdfPasswordRequest) GetTenantId() string {
@@ -1165,7 +742,7 @@ type SetCardPdfPasswordResponse struct {
 
 func (x *SetCardPdfPasswordResponse) Reset() {
 	*x = SetCardPdfPasswordResponse{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[18]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1177,7 +754,7 @@ func (x *SetCardPdfPasswordResponse) String() string {
 func (*SetCardPdfPasswordResponse) ProtoMessage() {}
 
 func (x *SetCardPdfPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[18]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1190,7 +767,7 @@ func (x *SetCardPdfPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCardPdfPasswordResponse.ProtoReflect.Descriptor instead.
 func (*SetCardPdfPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{18}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SetCardPdfPasswordResponse) GetTenantId() string {
@@ -1224,7 +801,7 @@ func (x *SetCardPdfPasswordResponse) GetKeyId() string {
 type ExportUserDataRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	OwnerUserId   string                 `protobuf:"bytes,2,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
 	Format        string                 `protobuf:"bytes,3,opt,name=format,proto3" json:"format,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1232,7 +809,7 @@ type ExportUserDataRequest struct {
 
 func (x *ExportUserDataRequest) Reset() {
 	*x = ExportUserDataRequest{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[19]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1244,7 +821,7 @@ func (x *ExportUserDataRequest) String() string {
 func (*ExportUserDataRequest) ProtoMessage() {}
 
 func (x *ExportUserDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[19]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1257,7 +834,7 @@ func (x *ExportUserDataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportUserDataRequest.ProtoReflect.Descriptor instead.
 func (*ExportUserDataRequest) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{19}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ExportUserDataRequest) GetTenantId() string {
@@ -1267,9 +844,9 @@ func (x *ExportUserDataRequest) GetTenantId() string {
 	return ""
 }
 
-func (x *ExportUserDataRequest) GetUserId() string {
+func (x *ExportUserDataRequest) GetOwnerUserId() string {
 	if x != nil {
-		return x.UserId
+		return x.OwnerUserId
 	}
 	return ""
 }
@@ -1294,7 +871,7 @@ type ExportUserDataResponse struct {
 
 func (x *ExportUserDataResponse) Reset() {
 	*x = ExportUserDataResponse{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[20]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1306,7 +883,7 @@ func (x *ExportUserDataResponse) String() string {
 func (*ExportUserDataResponse) ProtoMessage() {}
 
 func (x *ExportUserDataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[20]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1319,7 +896,7 @@ func (x *ExportUserDataResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportUserDataResponse.ProtoReflect.Descriptor instead.
 func (*ExportUserDataResponse) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{20}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ExportUserDataResponse) GetTenantId() string {
@@ -1360,7 +937,7 @@ func (x *ExportUserDataResponse) GetChecksumSha256() string {
 type RequestCryptoShreddingRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	TenantId           string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	UserId             string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	OwnerUserId        string                 `protobuf:"bytes,2,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
 	ConfirmationPhrase string                 `protobuf:"bytes,3,opt,name=confirmation_phrase,json=confirmationPhrase,proto3" json:"confirmation_phrase,omitempty"`
 	MfaToken           string                 `protobuf:"bytes,4,opt,name=mfa_token,json=mfaToken,proto3" json:"mfa_token,omitempty"`
 	unknownFields      protoimpl.UnknownFields
@@ -1369,7 +946,7 @@ type RequestCryptoShreddingRequest struct {
 
 func (x *RequestCryptoShreddingRequest) Reset() {
 	*x = RequestCryptoShreddingRequest{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[21]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1381,7 +958,7 @@ func (x *RequestCryptoShreddingRequest) String() string {
 func (*RequestCryptoShreddingRequest) ProtoMessage() {}
 
 func (x *RequestCryptoShreddingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[21]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1394,7 +971,7 @@ func (x *RequestCryptoShreddingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestCryptoShreddingRequest.ProtoReflect.Descriptor instead.
 func (*RequestCryptoShreddingRequest) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{21}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RequestCryptoShreddingRequest) GetTenantId() string {
@@ -1404,9 +981,9 @@ func (x *RequestCryptoShreddingRequest) GetTenantId() string {
 	return ""
 }
 
-func (x *RequestCryptoShreddingRequest) GetUserId() string {
+func (x *RequestCryptoShreddingRequest) GetOwnerUserId() string {
 	if x != nil {
-		return x.UserId
+		return x.OwnerUserId
 	}
 	return ""
 }
@@ -1438,7 +1015,7 @@ type RequestCryptoShreddingResponse struct {
 
 func (x *RequestCryptoShreddingResponse) Reset() {
 	*x = RequestCryptoShreddingResponse{}
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[22]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1450,7 +1027,7 @@ func (x *RequestCryptoShreddingResponse) String() string {
 func (*RequestCryptoShreddingResponse) ProtoMessage() {}
 
 func (x *RequestCryptoShreddingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[22]
+	mi := &file_pfm_v1_user_profile_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1463,7 +1040,7 @@ func (x *RequestCryptoShreddingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestCryptoShreddingResponse.ProtoReflect.Descriptor instead.
 func (*RequestCryptoShreddingResponse) Descriptor() ([]byte, []int) {
-	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{22}
+	return file_pfm_v1_user_profile_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RequestCryptoShreddingResponse) GetTenantId() string {
@@ -1505,62 +1082,35 @@ var File_pfm_v1_user_profile_service_proto protoreflect.FileDescriptor
 
 const file_pfm_v1_user_profile_service_proto_rawDesc = "" +
 	"\n" +
-	"!pfm/v1/user_profile_service.proto\x12\x06pfm.v1\"\x8b\x02\n" +
-	"\vUserProfile\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
-	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x1b\n" +
-	"\tfull_name\x18\x03 \x01(\tR\bfullName\x12\x14\n" +
-	"\x05email\x18\x04 \x01(\tR\x05email\x12&\n" +
-	"\x04role\x18\x05 \x01(\x0e2\x12.pfm.v1.FamilyRoleR\x04role\x12-\n" +
-	"\x12spending_allowance\x18\x06 \x01(\tR\x11spendingAllowance\x12\x1d\n" +
+	"!pfm/v1/user_profile_service.proto\x12\x06pfm.v1\"\xd2\x02\n" +
+	"\vUserProfile\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\"\n" +
+	"\rowner_user_id\x18\x02 \x01(\tR\vownerUserId\x12:\n" +
+	"\vholder_type\x18\x03 \x01(\x0e2\x19.pfm.v1.AccountHolderTypeR\n" +
+	"holderType\x12#\n" +
+	"\rdocument_hash\x18\x04 \x01(\tR\fdocumentHash\x12!\n" +
+	"\fdisplay_name\x18\x05 \x01(\tR\vdisplayName\x12\x14\n" +
+	"\x05email\x18\x06 \x01(\tR\x05email\x12\x12\n" +
+	"\x04plan\x18\a \x01(\tR\x04plan\x12\x16\n" +
+	"\x06status\x18\b \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\a \x01(\tR\tcreatedAt\x12\x1d\n" +
+	"created_at\x18\t \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\tR\tupdatedAt\"M\n" +
+	"updated_at\x18\n" +
+	" \x01(\tR\tupdatedAt\"X\n" +
 	"\x15GetUserProfileRequest\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"G\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\"\n" +
+	"\rowner_user_id\x18\x02 \x01(\tR\vownerUserId\"G\n" +
 	"\x16GetUserProfileResponse\x12-\n" +
-	"\aprofile\x18\x01 \x01(\v2\x13.pfm.v1.UserProfileR\aprofile\"m\n" +
+	"\aprofile\x18\x01 \x01(\v2\x13.pfm.v1.UserProfileR\aprofile\"\xba\x01\n" +
 	"\x18UpdateUserProfileRequest\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
-	"\tfull_name\x18\x03 \x01(\tR\bfullName\"J\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\"\n" +
+	"\rowner_user_id\x18\x02 \x01(\tR\vownerUserId\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12:\n" +
+	"\vholder_type\x18\x04 \x01(\x0e2\x19.pfm.v1.AccountHolderTypeR\n" +
+	"holderType\"J\n" +
 	"\x19UpdateUserProfileResponse\x12-\n" +
-	"\aprofile\x18\x01 \x01(\v2\x13.pfm.v1.UserProfileR\aprofile\"\xa6\x02\n" +
-	"\fFamilyMember\x12\x1b\n" +
-	"\tmember_id\x18\x01 \x01(\tR\bmemberId\x12\x1b\n" +
-	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x14\n" +
-	"\x05email\x18\x03 \x01(\tR\x05email\x12\x1b\n" +
-	"\tfull_name\x18\x04 \x01(\tR\bfullName\x12&\n" +
-	"\x04role\x18\x05 \x01(\x0e2\x12.pfm.v1.FamilyRoleR\x04role\x12-\n" +
-	"\x12spending_allowance\x18\x06 \x01(\tR\x11spendingAllowance\x12\x16\n" +
-	"\x06status\x18\a \x01(\tR\x06status\x12\x1d\n" +
-	"\n" +
-	"invited_at\x18\b \x01(\tR\tinvitedAt\x12\x1b\n" +
-	"\tjoined_at\x18\t \x01(\tR\bjoinedAt\"7\n" +
-	"\x18ListFamilyMembersRequest\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\"K\n" +
-	"\x19ListFamilyMembersResponse\x12.\n" +
-	"\amembers\x18\x01 \x03(\v2\x14.pfm.v1.FamilyMemberR\amembers\"\xc2\x01\n" +
-	"\x19InviteFamilyMemberRequest\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x14\n" +
-	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1b\n" +
-	"\tfull_name\x18\x03 \x01(\tR\bfullName\x12&\n" +
-	"\x04role\x18\x04 \x01(\x0e2\x12.pfm.v1.FamilyRoleR\x04role\x12-\n" +
-	"\x12spending_allowance\x18\x05 \x01(\tR\x11spendingAllowance\"\x94\x01\n" +
-	"\x1aInviteFamilyMemberResponse\x12,\n" +
-	"\x06member\x18\x01 \x01(\v2\x14.pfm.v1.FamilyMemberR\x06member\x12)\n" +
-	"\x10invitation_token\x18\x02 \x01(\tR\x0finvitationToken\x12\x1d\n" +
-	"\n" +
-	"expires_at\x18\x03 \x01(\tR\texpiresAt\"U\n" +
-	"\x19RemoveFamilyMemberRequest\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1b\n" +
-	"\tmember_id\x18\x02 \x01(\tR\bmemberId\"p\n" +
-	"\x1aRemoveFamilyMemberResponse\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1b\n" +
-	"\tmember_id\x18\x02 \x01(\tR\bmemberId\x12\x18\n" +
-	"\aremoved\x18\x03 \x01(\bR\aremoved\"\xb5\x01\n" +
+	"\aprofile\x18\x01 \x01(\v2\x13.pfm.v1.UserProfileR\aprofile\"\xb5\x01\n" +
 	"\x0eCategoryBudget\x12\x1f\n" +
 	"\vcategory_id\x18\x01 \x01(\tR\n" +
 	"categoryId\x12#\n" +
@@ -1590,10 +1140,10 @@ const file_pfm_v1_user_profile_service_proto_rawDesc = "" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
 	"\acard_id\x18\x02 \x01(\tR\x06cardId\x12\x16\n" +
 	"\x06stored\x18\x03 \x01(\bR\x06stored\x12\x15\n" +
-	"\x06key_id\x18\x04 \x01(\tR\x05keyId\"e\n" +
+	"\x06key_id\x18\x04 \x01(\tR\x05keyId\"p\n" +
 	"\x15ExportUserDataRequest\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x16\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\"\n" +
+	"\rowner_user_id\x18\x02 \x01(\tR\vownerUserId\x12\x16\n" +
 	"\x06format\x18\x03 \x01(\tR\x06format\"\xbd\x01\n" +
 	"\x16ExportUserDataResponse\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1b\n" +
@@ -1601,10 +1151,10 @@ const file_pfm_v1_user_profile_service_proto_rawDesc = "" +
 	"\fdownload_url\x18\x03 \x01(\tR\vdownloadUrl\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12'\n" +
-	"\x0fchecksum_sha256\x18\x05 \x01(\tR\x0echecksumSha256\"\xa3\x01\n" +
+	"\x0fchecksum_sha256\x18\x05 \x01(\tR\x0echecksumSha256\"\xae\x01\n" +
 	"\x1dRequestCryptoShreddingRequest\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\x12/\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\"\n" +
+	"\rowner_user_id\x18\x02 \x01(\tR\vownerUserId\x12/\n" +
 	"\x13confirmation_phrase\x18\x03 \x01(\tR\x12confirmationPhrase\x12\x1b\n" +
 	"\tmfa_token\x18\x04 \x01(\tR\bmfaToken\"\xbf\x01\n" +
 	"\x1eRequestCryptoShreddingResponse\x12\x1b\n" +
@@ -1615,18 +1165,13 @@ const file_pfm_v1_user_profile_service_proto_rawDesc = "" +
 	"\x10destroyed_key_id\x18\x04 \x01(\tR\x0edestroyedKeyId\x12\x1f\n" +
 	"\vshredded_at\x18\x05 \x01(\tR\n" +
 	"shreddedAt*p\n" +
-	"\n" +
-	"FamilyRole\x12\x1b\n" +
-	"\x17FAMILY_ROLE_UNSPECIFIED\x10\x00\x12\x15\n" +
-	"\x11FAMILY_ROLE_OWNER\x10\x01\x12\x16\n" +
-	"\x12FAMILY_ROLE_MEMBER\x10\x02\x12\x16\n" +
-	"\x12FAMILY_ROLE_VIEWER\x10\x032\xa1\a\n" +
+	"\x11AccountHolderType\x12#\n" +
+	"\x1fACCOUNT_HOLDER_TYPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16ACCOUNT_HOLDER_TYPE_PF\x10\x01\x12\x1a\n" +
+	"\x16ACCOUNT_HOLDER_TYPE_PJ\x10\x022\x8d\x05\n" +
 	"\x12UserProfileService\x12O\n" +
 	"\x0eGetUserProfile\x12\x1d.pfm.v1.GetUserProfileRequest\x1a\x1e.pfm.v1.GetUserProfileResponse\x12X\n" +
-	"\x11UpdateUserProfile\x12 .pfm.v1.UpdateUserProfileRequest\x1a!.pfm.v1.UpdateUserProfileResponse\x12X\n" +
-	"\x11ListFamilyMembers\x12 .pfm.v1.ListFamilyMembersRequest\x1a!.pfm.v1.ListFamilyMembersResponse\x12[\n" +
-	"\x12InviteFamilyMember\x12!.pfm.v1.InviteFamilyMemberRequest\x1a\".pfm.v1.InviteFamilyMemberResponse\x12[\n" +
-	"\x12RemoveFamilyMember\x12!.pfm.v1.RemoveFamilyMemberRequest\x1a\".pfm.v1.RemoveFamilyMemberResponse\x12[\n" +
+	"\x11UpdateUserProfile\x12 .pfm.v1.UpdateUserProfileRequest\x1a!.pfm.v1.UpdateUserProfileResponse\x12[\n" +
 	"\x12GetCategoryBudgets\x12!.pfm.v1.GetCategoryBudgetsRequest\x1a\".pfm.v1.GetCategoryBudgetsResponse\x12X\n" +
 	"\x11SetCategoryBudget\x12 .pfm.v1.SetCategoryBudgetRequest\x1a!.pfm.v1.SetCategoryBudgetResponse\x12[\n" +
 	"\x12SetCardPdfPassword\x12!.pfm.v1.SetCardPdfPasswordRequest\x1a\".pfm.v1.SetCardPdfPasswordResponse\x12O\n" +
@@ -1647,68 +1192,52 @@ func file_pfm_v1_user_profile_service_proto_rawDescGZIP() []byte {
 }
 
 var file_pfm_v1_user_profile_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_pfm_v1_user_profile_service_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_pfm_v1_user_profile_service_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_pfm_v1_user_profile_service_proto_goTypes = []any{
-	(FamilyRole)(0),                        // 0: pfm.v1.FamilyRole
+	(AccountHolderType)(0),                 // 0: pfm.v1.AccountHolderType
 	(*UserProfile)(nil),                    // 1: pfm.v1.UserProfile
 	(*GetUserProfileRequest)(nil),          // 2: pfm.v1.GetUserProfileRequest
 	(*GetUserProfileResponse)(nil),         // 3: pfm.v1.GetUserProfileResponse
 	(*UpdateUserProfileRequest)(nil),       // 4: pfm.v1.UpdateUserProfileRequest
 	(*UpdateUserProfileResponse)(nil),      // 5: pfm.v1.UpdateUserProfileResponse
-	(*FamilyMember)(nil),                   // 6: pfm.v1.FamilyMember
-	(*ListFamilyMembersRequest)(nil),       // 7: pfm.v1.ListFamilyMembersRequest
-	(*ListFamilyMembersResponse)(nil),      // 8: pfm.v1.ListFamilyMembersResponse
-	(*InviteFamilyMemberRequest)(nil),      // 9: pfm.v1.InviteFamilyMemberRequest
-	(*InviteFamilyMemberResponse)(nil),     // 10: pfm.v1.InviteFamilyMemberResponse
-	(*RemoveFamilyMemberRequest)(nil),      // 11: pfm.v1.RemoveFamilyMemberRequest
-	(*RemoveFamilyMemberResponse)(nil),     // 12: pfm.v1.RemoveFamilyMemberResponse
-	(*CategoryBudget)(nil),                 // 13: pfm.v1.CategoryBudget
-	(*GetCategoryBudgetsRequest)(nil),      // 14: pfm.v1.GetCategoryBudgetsRequest
-	(*GetCategoryBudgetsResponse)(nil),     // 15: pfm.v1.GetCategoryBudgetsResponse
-	(*SetCategoryBudgetRequest)(nil),       // 16: pfm.v1.SetCategoryBudgetRequest
-	(*SetCategoryBudgetResponse)(nil),      // 17: pfm.v1.SetCategoryBudgetResponse
-	(*SetCardPdfPasswordRequest)(nil),      // 18: pfm.v1.SetCardPdfPasswordRequest
-	(*SetCardPdfPasswordResponse)(nil),     // 19: pfm.v1.SetCardPdfPasswordResponse
-	(*ExportUserDataRequest)(nil),          // 20: pfm.v1.ExportUserDataRequest
-	(*ExportUserDataResponse)(nil),         // 21: pfm.v1.ExportUserDataResponse
-	(*RequestCryptoShreddingRequest)(nil),  // 22: pfm.v1.RequestCryptoShreddingRequest
-	(*RequestCryptoShreddingResponse)(nil), // 23: pfm.v1.RequestCryptoShreddingResponse
+	(*CategoryBudget)(nil),                 // 6: pfm.v1.CategoryBudget
+	(*GetCategoryBudgetsRequest)(nil),      // 7: pfm.v1.GetCategoryBudgetsRequest
+	(*GetCategoryBudgetsResponse)(nil),     // 8: pfm.v1.GetCategoryBudgetsResponse
+	(*SetCategoryBudgetRequest)(nil),       // 9: pfm.v1.SetCategoryBudgetRequest
+	(*SetCategoryBudgetResponse)(nil),      // 10: pfm.v1.SetCategoryBudgetResponse
+	(*SetCardPdfPasswordRequest)(nil),      // 11: pfm.v1.SetCardPdfPasswordRequest
+	(*SetCardPdfPasswordResponse)(nil),     // 12: pfm.v1.SetCardPdfPasswordResponse
+	(*ExportUserDataRequest)(nil),          // 13: pfm.v1.ExportUserDataRequest
+	(*ExportUserDataResponse)(nil),         // 14: pfm.v1.ExportUserDataResponse
+	(*RequestCryptoShreddingRequest)(nil),  // 15: pfm.v1.RequestCryptoShreddingRequest
+	(*RequestCryptoShreddingResponse)(nil), // 16: pfm.v1.RequestCryptoShreddingResponse
 }
 var file_pfm_v1_user_profile_service_proto_depIdxs = []int32{
-	0,  // 0: pfm.v1.UserProfile.role:type_name -> pfm.v1.FamilyRole
+	0,  // 0: pfm.v1.UserProfile.holder_type:type_name -> pfm.v1.AccountHolderType
 	1,  // 1: pfm.v1.GetUserProfileResponse.profile:type_name -> pfm.v1.UserProfile
-	1,  // 2: pfm.v1.UpdateUserProfileResponse.profile:type_name -> pfm.v1.UserProfile
-	0,  // 3: pfm.v1.FamilyMember.role:type_name -> pfm.v1.FamilyRole
-	6,  // 4: pfm.v1.ListFamilyMembersResponse.members:type_name -> pfm.v1.FamilyMember
-	0,  // 5: pfm.v1.InviteFamilyMemberRequest.role:type_name -> pfm.v1.FamilyRole
-	6,  // 6: pfm.v1.InviteFamilyMemberResponse.member:type_name -> pfm.v1.FamilyMember
-	13, // 7: pfm.v1.GetCategoryBudgetsResponse.budgets:type_name -> pfm.v1.CategoryBudget
-	13, // 8: pfm.v1.SetCategoryBudgetResponse.budget:type_name -> pfm.v1.CategoryBudget
-	2,  // 9: pfm.v1.UserProfileService.GetUserProfile:input_type -> pfm.v1.GetUserProfileRequest
-	4,  // 10: pfm.v1.UserProfileService.UpdateUserProfile:input_type -> pfm.v1.UpdateUserProfileRequest
-	7,  // 11: pfm.v1.UserProfileService.ListFamilyMembers:input_type -> pfm.v1.ListFamilyMembersRequest
-	9,  // 12: pfm.v1.UserProfileService.InviteFamilyMember:input_type -> pfm.v1.InviteFamilyMemberRequest
-	11, // 13: pfm.v1.UserProfileService.RemoveFamilyMember:input_type -> pfm.v1.RemoveFamilyMemberRequest
-	14, // 14: pfm.v1.UserProfileService.GetCategoryBudgets:input_type -> pfm.v1.GetCategoryBudgetsRequest
-	16, // 15: pfm.v1.UserProfileService.SetCategoryBudget:input_type -> pfm.v1.SetCategoryBudgetRequest
-	18, // 16: pfm.v1.UserProfileService.SetCardPdfPassword:input_type -> pfm.v1.SetCardPdfPasswordRequest
-	20, // 17: pfm.v1.UserProfileService.ExportUserData:input_type -> pfm.v1.ExportUserDataRequest
-	22, // 18: pfm.v1.UserProfileService.RequestCryptoShredding:input_type -> pfm.v1.RequestCryptoShreddingRequest
-	3,  // 19: pfm.v1.UserProfileService.GetUserProfile:output_type -> pfm.v1.GetUserProfileResponse
-	5,  // 20: pfm.v1.UserProfileService.UpdateUserProfile:output_type -> pfm.v1.UpdateUserProfileResponse
-	8,  // 21: pfm.v1.UserProfileService.ListFamilyMembers:output_type -> pfm.v1.ListFamilyMembersResponse
-	10, // 22: pfm.v1.UserProfileService.InviteFamilyMember:output_type -> pfm.v1.InviteFamilyMemberResponse
-	12, // 23: pfm.v1.UserProfileService.RemoveFamilyMember:output_type -> pfm.v1.RemoveFamilyMemberResponse
-	15, // 24: pfm.v1.UserProfileService.GetCategoryBudgets:output_type -> pfm.v1.GetCategoryBudgetsResponse
-	17, // 25: pfm.v1.UserProfileService.SetCategoryBudget:output_type -> pfm.v1.SetCategoryBudgetResponse
-	19, // 26: pfm.v1.UserProfileService.SetCardPdfPassword:output_type -> pfm.v1.SetCardPdfPasswordResponse
-	21, // 27: pfm.v1.UserProfileService.ExportUserData:output_type -> pfm.v1.ExportUserDataResponse
-	23, // 28: pfm.v1.UserProfileService.RequestCryptoShredding:output_type -> pfm.v1.RequestCryptoShreddingResponse
-	19, // [19:29] is the sub-list for method output_type
-	9,  // [9:19] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	0,  // 2: pfm.v1.UpdateUserProfileRequest.holder_type:type_name -> pfm.v1.AccountHolderType
+	1,  // 3: pfm.v1.UpdateUserProfileResponse.profile:type_name -> pfm.v1.UserProfile
+	6,  // 4: pfm.v1.GetCategoryBudgetsResponse.budgets:type_name -> pfm.v1.CategoryBudget
+	6,  // 5: pfm.v1.SetCategoryBudgetResponse.budget:type_name -> pfm.v1.CategoryBudget
+	2,  // 6: pfm.v1.UserProfileService.GetUserProfile:input_type -> pfm.v1.GetUserProfileRequest
+	4,  // 7: pfm.v1.UserProfileService.UpdateUserProfile:input_type -> pfm.v1.UpdateUserProfileRequest
+	7,  // 8: pfm.v1.UserProfileService.GetCategoryBudgets:input_type -> pfm.v1.GetCategoryBudgetsRequest
+	9,  // 9: pfm.v1.UserProfileService.SetCategoryBudget:input_type -> pfm.v1.SetCategoryBudgetRequest
+	11, // 10: pfm.v1.UserProfileService.SetCardPdfPassword:input_type -> pfm.v1.SetCardPdfPasswordRequest
+	13, // 11: pfm.v1.UserProfileService.ExportUserData:input_type -> pfm.v1.ExportUserDataRequest
+	15, // 12: pfm.v1.UserProfileService.RequestCryptoShredding:input_type -> pfm.v1.RequestCryptoShreddingRequest
+	3,  // 13: pfm.v1.UserProfileService.GetUserProfile:output_type -> pfm.v1.GetUserProfileResponse
+	5,  // 14: pfm.v1.UserProfileService.UpdateUserProfile:output_type -> pfm.v1.UpdateUserProfileResponse
+	8,  // 15: pfm.v1.UserProfileService.GetCategoryBudgets:output_type -> pfm.v1.GetCategoryBudgetsResponse
+	10, // 16: pfm.v1.UserProfileService.SetCategoryBudget:output_type -> pfm.v1.SetCategoryBudgetResponse
+	12, // 17: pfm.v1.UserProfileService.SetCardPdfPassword:output_type -> pfm.v1.SetCardPdfPasswordResponse
+	14, // 18: pfm.v1.UserProfileService.ExportUserData:output_type -> pfm.v1.ExportUserDataResponse
+	16, // 19: pfm.v1.UserProfileService.RequestCryptoShredding:output_type -> pfm.v1.RequestCryptoShreddingResponse
+	13, // [13:20] is the sub-list for method output_type
+	6,  // [6:13] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_pfm_v1_user_profile_service_proto_init() }
@@ -1722,7 +1251,7 @@ func file_pfm_v1_user_profile_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pfm_v1_user_profile_service_proto_rawDesc), len(file_pfm_v1_user_profile_service_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   23,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

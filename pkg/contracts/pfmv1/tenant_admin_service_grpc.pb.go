@@ -29,7 +29,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type TenantAdminServiceClient interface {
-	// Lists tenants with subscription, status, and quota metadata.
+	// Lists single-owner (PF/PJ) tenants with subscription, status, and quota metadata.
 	ListTenants(ctx context.Context, in *ListTenantsRequest, opts ...grpc.CallOption) (*ListTenantsResponse, error)
 	// Changes a tenant's subscription plan.
 	ChangeTenantPlan(ctx context.Context, in *ChangeTenantPlanRequest, opts ...grpc.CallOption) (*ChangeTenantPlanResponse, error)
@@ -91,7 +91,7 @@ func (c *tenantAdminServiceClient) GetPlatformMetrics(ctx context.Context, in *G
 // All implementations must embed UnimplementedTenantAdminServiceServer
 // for forward compatibility.
 type TenantAdminServiceServer interface {
-	// Lists tenants with subscription, status, and quota metadata.
+	// Lists single-owner (PF/PJ) tenants with subscription, status, and quota metadata.
 	ListTenants(context.Context, *ListTenantsRequest) (*ListTenantsResponse, error)
 	// Changes a tenant's subscription plan.
 	ChangeTenantPlan(context.Context, *ChangeTenantPlanRequest) (*ChangeTenantPlanResponse, error)

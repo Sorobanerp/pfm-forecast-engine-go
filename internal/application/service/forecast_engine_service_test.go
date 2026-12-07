@@ -166,8 +166,8 @@ func TestForecastPlanQuotaValidation(t *testing.T) {
 		t.Fatalf("expected ErrPlanQuotaExceeded for unknown plan, got %v", err)
 	}
 
-	res, err := svc.RecalculateMonthlyForecastForPlan(context.Background(), input, "FAMILY_PLUS", 90)
+	res, err := svc.RecalculateMonthlyForecastForPlan(context.Background(), input, "BUSINESS_PJ", 90)
 	if err != nil || res.TenantID != "tenant-1" {
-		t.Fatalf("expected valid forecast for FAMILY_PLUS, got res=%+v err=%v", res, err)
+		t.Fatalf("expected valid forecast for BUSINESS_PJ, got res=%+v err=%v", res, err)
 	}
 }

@@ -27,7 +27,7 @@ const (
 	SubscriptionPlan_SUBSCRIPTION_PLAN_UNSPECIFIED    SubscriptionPlan = 0
 	SubscriptionPlan_SUBSCRIPTION_PLAN_FREE           SubscriptionPlan = 1
 	SubscriptionPlan_SUBSCRIPTION_PLAN_INDIVIDUAL_PRO SubscriptionPlan = 2
-	SubscriptionPlan_SUBSCRIPTION_PLAN_FAMILY_PLUS    SubscriptionPlan = 3
+	SubscriptionPlan_SUBSCRIPTION_PLAN_BUSINESS_PJ    SubscriptionPlan = 3
 )
 
 // Enum value maps for SubscriptionPlan.
@@ -36,13 +36,13 @@ var (
 		0: "SUBSCRIPTION_PLAN_UNSPECIFIED",
 		1: "SUBSCRIPTION_PLAN_FREE",
 		2: "SUBSCRIPTION_PLAN_INDIVIDUAL_PRO",
-		3: "SUBSCRIPTION_PLAN_FAMILY_PLUS",
+		3: "SUBSCRIPTION_PLAN_BUSINESS_PJ",
 	}
 	SubscriptionPlan_value = map[string]int32{
 		"SUBSCRIPTION_PLAN_UNSPECIFIED":    0,
 		"SUBSCRIPTION_PLAN_FREE":           1,
 		"SUBSCRIPTION_PLAN_INDIVIDUAL_PRO": 2,
-		"SUBSCRIPTION_PLAN_FAMILY_PLUS":    3,
+		"SUBSCRIPTION_PLAN_BUSINESS_PJ":    3,
 	}
 )
 
@@ -76,11 +76,12 @@ func (SubscriptionPlan) EnumDescriptor() ([]byte, []int) {
 type SubscriptionStatus int32
 
 const (
-	SubscriptionStatus_SUBSCRIPTION_STATUS_UNSPECIFIED SubscriptionStatus = 0
-	SubscriptionStatus_SUBSCRIPTION_STATUS_TRIAL       SubscriptionStatus = 1
-	SubscriptionStatus_SUBSCRIPTION_STATUS_ACTIVE      SubscriptionStatus = 2
-	SubscriptionStatus_SUBSCRIPTION_STATUS_PAST_DUE    SubscriptionStatus = 3
-	SubscriptionStatus_SUBSCRIPTION_STATUS_SUSPENDED   SubscriptionStatus = 4
+	SubscriptionStatus_SUBSCRIPTION_STATUS_UNSPECIFIED     SubscriptionStatus = 0
+	SubscriptionStatus_SUBSCRIPTION_STATUS_TRIAL           SubscriptionStatus = 1
+	SubscriptionStatus_SUBSCRIPTION_STATUS_ACTIVE          SubscriptionStatus = 2
+	SubscriptionStatus_SUBSCRIPTION_STATUS_PAST_DUE        SubscriptionStatus = 3
+	SubscriptionStatus_SUBSCRIPTION_STATUS_SUSPENDED       SubscriptionStatus = 4
+	SubscriptionStatus_SUBSCRIPTION_STATUS_CRYPTO_SHREDDED SubscriptionStatus = 5
 )
 
 // Enum value maps for SubscriptionStatus.
@@ -91,13 +92,15 @@ var (
 		2: "SUBSCRIPTION_STATUS_ACTIVE",
 		3: "SUBSCRIPTION_STATUS_PAST_DUE",
 		4: "SUBSCRIPTION_STATUS_SUSPENDED",
+		5: "SUBSCRIPTION_STATUS_CRYPTO_SHREDDED",
 	}
 	SubscriptionStatus_value = map[string]int32{
-		"SUBSCRIPTION_STATUS_UNSPECIFIED": 0,
-		"SUBSCRIPTION_STATUS_TRIAL":       1,
-		"SUBSCRIPTION_STATUS_ACTIVE":      2,
-		"SUBSCRIPTION_STATUS_PAST_DUE":    3,
-		"SUBSCRIPTION_STATUS_SUSPENDED":   4,
+		"SUBSCRIPTION_STATUS_UNSPECIFIED":     0,
+		"SUBSCRIPTION_STATUS_TRIAL":           1,
+		"SUBSCRIPTION_STATUS_ACTIVE":          2,
+		"SUBSCRIPTION_STATUS_PAST_DUE":        3,
+		"SUBSCRIPTION_STATUS_SUSPENDED":       4,
+		"SUBSCRIPTION_STATUS_CRYPTO_SHREDDED": 5,
 	}
 )
 
@@ -131,15 +134,17 @@ func (SubscriptionStatus) EnumDescriptor() ([]byte, []int) {
 type TenantSummary struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	TenantId        string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
-	Name            string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Plan            SubscriptionPlan       `protobuf:"varint,3,opt,name=plan,proto3,enum=pfm.v1.SubscriptionPlan" json:"plan,omitempty"`
-	Status          SubscriptionStatus     `protobuf:"varint,4,opt,name=status,proto3,enum=pfm.v1.SubscriptionStatus" json:"status,omitempty"`
-	MaxMembers      int32                  `protobuf:"varint,5,opt,name=max_members,json=maxMembers,proto3" json:"max_members,omitempty"`
-	MaxCards        int32                  `protobuf:"varint,6,opt,name=max_cards,json=maxCards,proto3" json:"max_cards,omitempty"`
-	MonthlyPdfQuota int32                  `protobuf:"varint,7,opt,name=monthly_pdf_quota,json=monthlyPdfQuota,proto3" json:"monthly_pdf_quota,omitempty"`
-	UsedPdfQuota    int32                  `protobuf:"varint,8,opt,name=used_pdf_quota,json=usedPdfQuota,proto3" json:"used_pdf_quota,omitempty"`
-	CreatedAt       string                 `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt       string                 `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	OwnerUserId     string                 `protobuf:"bytes,2,opt,name=owner_user_id,json=ownerUserId,proto3" json:"owner_user_id,omitempty"`
+	HolderType      AccountHolderType      `protobuf:"varint,3,opt,name=holder_type,json=holderType,proto3,enum=pfm.v1.AccountHolderType" json:"holder_type,omitempty"`
+	DocumentHash    string                 `protobuf:"bytes,4,opt,name=document_hash,json=documentHash,proto3" json:"document_hash,omitempty"`
+	DisplayName     string                 `protobuf:"bytes,5,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Plan            SubscriptionPlan       `protobuf:"varint,6,opt,name=plan,proto3,enum=pfm.v1.SubscriptionPlan" json:"plan,omitempty"`
+	Status          SubscriptionStatus     `protobuf:"varint,7,opt,name=status,proto3,enum=pfm.v1.SubscriptionStatus" json:"status,omitempty"`
+	MaxCards        int32                  `protobuf:"varint,8,opt,name=max_cards,json=maxCards,proto3" json:"max_cards,omitempty"`
+	MonthlyPdfQuota int32                  `protobuf:"varint,9,opt,name=monthly_pdf_quota,json=monthlyPdfQuota,proto3" json:"monthly_pdf_quota,omitempty"`
+	UsedPdfQuota    int32                  `protobuf:"varint,10,opt,name=used_pdf_quota,json=usedPdfQuota,proto3" json:"used_pdf_quota,omitempty"`
+	CreatedAt       string                 `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt       string                 `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -181,9 +186,30 @@ func (x *TenantSummary) GetTenantId() string {
 	return ""
 }
 
-func (x *TenantSummary) GetName() string {
+func (x *TenantSummary) GetOwnerUserId() string {
 	if x != nil {
-		return x.Name
+		return x.OwnerUserId
+	}
+	return ""
+}
+
+func (x *TenantSummary) GetHolderType() AccountHolderType {
+	if x != nil {
+		return x.HolderType
+	}
+	return AccountHolderType_ACCOUNT_HOLDER_TYPE_UNSPECIFIED
+}
+
+func (x *TenantSummary) GetDocumentHash() string {
+	if x != nil {
+		return x.DocumentHash
+	}
+	return ""
+}
+
+func (x *TenantSummary) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
 	}
 	return ""
 }
@@ -200,13 +226,6 @@ func (x *TenantSummary) GetStatus() SubscriptionStatus {
 		return x.Status
 	}
 	return SubscriptionStatus_SUBSCRIPTION_STATUS_UNSPECIFIED
-}
-
-func (x *TenantSummary) GetMaxMembers() int32 {
-	if x != nil {
-		return x.MaxMembers
-	}
-	return 0
 }
 
 func (x *TenantSummary) GetMaxCards() int32 {
@@ -428,10 +447,9 @@ type ChangeTenantPlanResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	TenantId        string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
 	Plan            SubscriptionPlan       `protobuf:"varint,2,opt,name=plan,proto3,enum=pfm.v1.SubscriptionPlan" json:"plan,omitempty"`
-	MaxMembers      int32                  `protobuf:"varint,3,opt,name=max_members,json=maxMembers,proto3" json:"max_members,omitempty"`
-	MaxCards        int32                  `protobuf:"varint,4,opt,name=max_cards,json=maxCards,proto3" json:"max_cards,omitempty"`
-	MonthlyPdfQuota int32                  `protobuf:"varint,5,opt,name=monthly_pdf_quota,json=monthlyPdfQuota,proto3" json:"monthly_pdf_quota,omitempty"`
-	UpdatedAt       string                 `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	MaxCards        int32                  `protobuf:"varint,3,opt,name=max_cards,json=maxCards,proto3" json:"max_cards,omitempty"`
+	MonthlyPdfQuota int32                  `protobuf:"varint,4,opt,name=monthly_pdf_quota,json=monthlyPdfQuota,proto3" json:"monthly_pdf_quota,omitempty"`
+	UpdatedAt       string                 `protobuf:"bytes,5,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -478,13 +496,6 @@ func (x *ChangeTenantPlanResponse) GetPlan() SubscriptionPlan {
 		return x.Plan
 	}
 	return SubscriptionPlan_SUBSCRIPTION_PLAN_UNSPECIFIED
-}
-
-func (x *ChangeTenantPlanResponse) GetMaxMembers() int32 {
-	if x != nil {
-		return x.MaxMembers
-	}
-	return 0
 }
 
 func (x *ChangeTenantPlanResponse) GetMaxCards() int32 {
@@ -784,22 +795,24 @@ var File_pfm_v1_tenant_admin_service_proto protoreflect.FileDescriptor
 
 const file_pfm_v1_tenant_admin_service_proto_rawDesc = "" +
 	"\n" +
-	"!pfm/v1/tenant_admin_service.proto\x12\x06pfm.v1\"\xf0\x02\n" +
+	"!pfm/v1/tenant_admin_service.proto\x12\x06pfm.v1\x1a!pfm/v1/user_profile_service.proto\"\xe3\x03\n" +
 	"\rTenantSummary\x12\x1b\n" +
-	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12,\n" +
-	"\x04plan\x18\x03 \x01(\x0e2\x18.pfm.v1.SubscriptionPlanR\x04plan\x122\n" +
-	"\x06status\x18\x04 \x01(\x0e2\x1a.pfm.v1.SubscriptionStatusR\x06status\x12\x1f\n" +
-	"\vmax_members\x18\x05 \x01(\x05R\n" +
-	"maxMembers\x12\x1b\n" +
-	"\tmax_cards\x18\x06 \x01(\x05R\bmaxCards\x12*\n" +
-	"\x11monthly_pdf_quota\x18\a \x01(\x05R\x0fmonthlyPdfQuota\x12$\n" +
-	"\x0eused_pdf_quota\x18\b \x01(\x05R\fusedPdfQuota\x12\x1d\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\"\n" +
+	"\rowner_user_id\x18\x02 \x01(\tR\vownerUserId\x12:\n" +
+	"\vholder_type\x18\x03 \x01(\x0e2\x19.pfm.v1.AccountHolderTypeR\n" +
+	"holderType\x12#\n" +
+	"\rdocument_hash\x18\x04 \x01(\tR\fdocumentHash\x12!\n" +
+	"\fdisplay_name\x18\x05 \x01(\tR\vdisplayName\x12,\n" +
+	"\x04plan\x18\x06 \x01(\x0e2\x18.pfm.v1.SubscriptionPlanR\x04plan\x122\n" +
+	"\x06status\x18\a \x01(\x0e2\x1a.pfm.v1.SubscriptionStatusR\x06status\x12\x1b\n" +
+	"\tmax_cards\x18\b \x01(\x05R\bmaxCards\x12*\n" +
+	"\x11monthly_pdf_quota\x18\t \x01(\x05R\x0fmonthlyPdfQuota\x12$\n" +
+	"\x0eused_pdf_quota\x18\n" +
+	" \x01(\x05R\fusedPdfQuota\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\t \x01(\tR\tcreatedAt\x12\x1d\n" +
+	"created_at\x18\v \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\n" +
-	" \x01(\tR\tupdatedAt\"\xcc\x01\n" +
+	"updated_at\x18\f \x01(\tR\tupdatedAt\"\xcc\x01\n" +
 	"\x12ListTenantsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -814,16 +827,14 @@ const file_pfm_v1_tenant_admin_service_proto_rawDesc = "" +
 	"totalCount\"k\n" +
 	"\x17ChangeTenantPlanRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x123\n" +
-	"\bnew_plan\x18\x02 \x01(\x0e2\x18.pfm.v1.SubscriptionPlanR\anewPlan\"\xee\x01\n" +
+	"\bnew_plan\x18\x02 \x01(\x0e2\x18.pfm.v1.SubscriptionPlanR\anewPlan\"\xcd\x01\n" +
 	"\x18ChangeTenantPlanResponse\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12,\n" +
-	"\x04plan\x18\x02 \x01(\x0e2\x18.pfm.v1.SubscriptionPlanR\x04plan\x12\x1f\n" +
-	"\vmax_members\x18\x03 \x01(\x05R\n" +
-	"maxMembers\x12\x1b\n" +
-	"\tmax_cards\x18\x04 \x01(\x05R\bmaxCards\x12*\n" +
-	"\x11monthly_pdf_quota\x18\x05 \x01(\x05R\x0fmonthlyPdfQuota\x12\x1d\n" +
+	"\x04plan\x18\x02 \x01(\x0e2\x18.pfm.v1.SubscriptionPlanR\x04plan\x12\x1b\n" +
+	"\tmax_cards\x18\x03 \x01(\x05R\bmaxCards\x12*\n" +
+	"\x11monthly_pdf_quota\x18\x04 \x01(\x05R\x0fmonthlyPdfQuota\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x06 \x01(\tR\tupdatedAt\"\x91\x01\n" +
+	"updated_at\x18\x05 \x01(\tR\tupdatedAt\"\x91\x01\n" +
 	"\x1fUpdateSubscriptionStatusRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x129\n" +
 	"\n" +
@@ -850,13 +861,14 @@ const file_pfm_v1_tenant_admin_service_proto_rawDesc = "" +
 	"\x1dSUBSCRIPTION_PLAN_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16SUBSCRIPTION_PLAN_FREE\x10\x01\x12$\n" +
 	" SUBSCRIPTION_PLAN_INDIVIDUAL_PRO\x10\x02\x12!\n" +
-	"\x1dSUBSCRIPTION_PLAN_FAMILY_PLUS\x10\x03*\xbd\x01\n" +
+	"\x1dSUBSCRIPTION_PLAN_BUSINESS_PJ\x10\x03*\xe6\x01\n" +
 	"\x12SubscriptionStatus\x12#\n" +
 	"\x1fSUBSCRIPTION_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19SUBSCRIPTION_STATUS_TRIAL\x10\x01\x12\x1e\n" +
 	"\x1aSUBSCRIPTION_STATUS_ACTIVE\x10\x02\x12 \n" +
 	"\x1cSUBSCRIPTION_STATUS_PAST_DUE\x10\x03\x12!\n" +
-	"\x1dSUBSCRIPTION_STATUS_SUSPENDED\x10\x042\xff\x02\n" +
+	"\x1dSUBSCRIPTION_STATUS_SUSPENDED\x10\x04\x12'\n" +
+	"#SUBSCRIPTION_STATUS_CRYPTO_SHREDDED\x10\x052\xff\x02\n" +
 	"\x12TenantAdminService\x12F\n" +
 	"\vListTenants\x12\x1a.pfm.v1.ListTenantsRequest\x1a\x1b.pfm.v1.ListTenantsResponse\x12U\n" +
 	"\x10ChangeTenantPlan\x12\x1f.pfm.v1.ChangeTenantPlanRequest\x1a .pfm.v1.ChangeTenantPlanResponse\x12m\n" +
@@ -890,30 +902,32 @@ var file_pfm_v1_tenant_admin_service_proto_goTypes = []any{
 	(*UpdateSubscriptionStatusResponse)(nil), // 8: pfm.v1.UpdateSubscriptionStatusResponse
 	(*GetPlatformMetricsRequest)(nil),        // 9: pfm.v1.GetPlatformMetricsRequest
 	(*GetPlatformMetricsResponse)(nil),       // 10: pfm.v1.GetPlatformMetricsResponse
+	(AccountHolderType)(0),                   // 11: pfm.v1.AccountHolderType
 }
 var file_pfm_v1_tenant_admin_service_proto_depIdxs = []int32{
-	0,  // 0: pfm.v1.TenantSummary.plan:type_name -> pfm.v1.SubscriptionPlan
-	1,  // 1: pfm.v1.TenantSummary.status:type_name -> pfm.v1.SubscriptionStatus
-	1,  // 2: pfm.v1.ListTenantsRequest.status_filter:type_name -> pfm.v1.SubscriptionStatus
-	0,  // 3: pfm.v1.ListTenantsRequest.plan_filter:type_name -> pfm.v1.SubscriptionPlan
-	2,  // 4: pfm.v1.ListTenantsResponse.tenants:type_name -> pfm.v1.TenantSummary
-	0,  // 5: pfm.v1.ChangeTenantPlanRequest.new_plan:type_name -> pfm.v1.SubscriptionPlan
-	0,  // 6: pfm.v1.ChangeTenantPlanResponse.plan:type_name -> pfm.v1.SubscriptionPlan
-	1,  // 7: pfm.v1.UpdateSubscriptionStatusRequest.new_status:type_name -> pfm.v1.SubscriptionStatus
-	1,  // 8: pfm.v1.UpdateSubscriptionStatusResponse.status:type_name -> pfm.v1.SubscriptionStatus
-	3,  // 9: pfm.v1.TenantAdminService.ListTenants:input_type -> pfm.v1.ListTenantsRequest
-	5,  // 10: pfm.v1.TenantAdminService.ChangeTenantPlan:input_type -> pfm.v1.ChangeTenantPlanRequest
-	7,  // 11: pfm.v1.TenantAdminService.UpdateSubscriptionStatus:input_type -> pfm.v1.UpdateSubscriptionStatusRequest
-	9,  // 12: pfm.v1.TenantAdminService.GetPlatformMetrics:input_type -> pfm.v1.GetPlatformMetricsRequest
-	4,  // 13: pfm.v1.TenantAdminService.ListTenants:output_type -> pfm.v1.ListTenantsResponse
-	6,  // 14: pfm.v1.TenantAdminService.ChangeTenantPlan:output_type -> pfm.v1.ChangeTenantPlanResponse
-	8,  // 15: pfm.v1.TenantAdminService.UpdateSubscriptionStatus:output_type -> pfm.v1.UpdateSubscriptionStatusResponse
-	10, // 16: pfm.v1.TenantAdminService.GetPlatformMetrics:output_type -> pfm.v1.GetPlatformMetricsResponse
-	13, // [13:17] is the sub-list for method output_type
-	9,  // [9:13] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	11, // 0: pfm.v1.TenantSummary.holder_type:type_name -> pfm.v1.AccountHolderType
+	0,  // 1: pfm.v1.TenantSummary.plan:type_name -> pfm.v1.SubscriptionPlan
+	1,  // 2: pfm.v1.TenantSummary.status:type_name -> pfm.v1.SubscriptionStatus
+	1,  // 3: pfm.v1.ListTenantsRequest.status_filter:type_name -> pfm.v1.SubscriptionStatus
+	0,  // 4: pfm.v1.ListTenantsRequest.plan_filter:type_name -> pfm.v1.SubscriptionPlan
+	2,  // 5: pfm.v1.ListTenantsResponse.tenants:type_name -> pfm.v1.TenantSummary
+	0,  // 6: pfm.v1.ChangeTenantPlanRequest.new_plan:type_name -> pfm.v1.SubscriptionPlan
+	0,  // 7: pfm.v1.ChangeTenantPlanResponse.plan:type_name -> pfm.v1.SubscriptionPlan
+	1,  // 8: pfm.v1.UpdateSubscriptionStatusRequest.new_status:type_name -> pfm.v1.SubscriptionStatus
+	1,  // 9: pfm.v1.UpdateSubscriptionStatusResponse.status:type_name -> pfm.v1.SubscriptionStatus
+	3,  // 10: pfm.v1.TenantAdminService.ListTenants:input_type -> pfm.v1.ListTenantsRequest
+	5,  // 11: pfm.v1.TenantAdminService.ChangeTenantPlan:input_type -> pfm.v1.ChangeTenantPlanRequest
+	7,  // 12: pfm.v1.TenantAdminService.UpdateSubscriptionStatus:input_type -> pfm.v1.UpdateSubscriptionStatusRequest
+	9,  // 13: pfm.v1.TenantAdminService.GetPlatformMetrics:input_type -> pfm.v1.GetPlatformMetricsRequest
+	4,  // 14: pfm.v1.TenantAdminService.ListTenants:output_type -> pfm.v1.ListTenantsResponse
+	6,  // 15: pfm.v1.TenantAdminService.ChangeTenantPlan:output_type -> pfm.v1.ChangeTenantPlanResponse
+	8,  // 16: pfm.v1.TenantAdminService.UpdateSubscriptionStatus:output_type -> pfm.v1.UpdateSubscriptionStatusResponse
+	10, // 17: pfm.v1.TenantAdminService.GetPlatformMetrics:output_type -> pfm.v1.GetPlatformMetricsResponse
+	14, // [14:18] is the sub-list for method output_type
+	10, // [10:14] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_pfm_v1_tenant_admin_service_proto_init() }
@@ -921,6 +935,7 @@ func file_pfm_v1_tenant_admin_service_proto_init() {
 	if File_pfm_v1_tenant_admin_service_proto != nil {
 		return
 	}
+	file_pfm_v1_user_profile_service_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

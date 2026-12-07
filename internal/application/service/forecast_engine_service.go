@@ -15,14 +15,14 @@ import (
 
 var ErrPlanQuotaExceeded = errors.New("predictive forecast not allowed for tenant subscription plan")
 
-// ValidateForecastQuota enforces tenant plan quotas (PRD US-12):
-// FREE: predictive forecast disabled (0 days); INDIVIDUAL_PRO / FAMILY_PLUS: up to 90 days.
+// ValidateForecastQuota enforces tenant plan quotas (Single-Owner PF / PJ v2.0.0):
+// FREE: predictive forecast disabled (0 days); INDIVIDUAL_PRO / BUSINESS_PJ: up to 90 days.
 func ValidateForecastQuota(plan string, horizonDays int) error {
 	normalized := strings.ToUpper(strings.TrimSpace(plan))
 	switch normalized {
 	case "FREE":
 		return fmt.Errorf("%w: FREE plan does not include predictive cashflow forecast", ErrPlanQuotaExceeded)
-	case "INDIVIDUAL_PRO", "FAMILY_PLUS":
+	case "INDIVIDUAL_PRO", "BUSINESS_PJ":
 		if horizonDays < 1 || horizonDays > 90 {
 			return fmt.Errorf("%w: horizonDays must be between 1 and 90 (got %d)", ErrPlanQuotaExceeded, horizonDays)
 		}
