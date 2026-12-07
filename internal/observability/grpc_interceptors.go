@@ -7,7 +7,9 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 )
 
 const (
@@ -35,18 +37,37 @@ func enrich(ctx context.Context) (context.Context, string) {
 	return ctx, tp
 }
 
-// UnaryServerInterceptor propagates W3C trace context + tenant into ctx, echoes the
+func isPublicGrpcMethod(fullMethod string) bool {
+	return strings.HasPrefix(fullMethod, "/grpc.health.v1.Health/") ||
+		strings.HasPrefix(fullMethod, "/grpc.reflection.v1")
+}
+
+// UnaryServerInterceptor propagates W3C trace context + tenant into ctx, enforces strict
+// Zero-Trust tenant UUID & cross-tenant validation on non-public RPCs, echoes the
 // traceparent in response headers and emits one structured access log per call.
 func UnaryServerInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, h grpc.UnaryHandler) (any, error) {
 		start := time.Now()
 		ctx, tp := enrich(ctx)
-		if TenantIDFromContext(ctx) == "" {
-			if tg, ok := req.(tenantGetter); ok && strings.TrimSpace(tg.GetTenantId()) != "" {
-				ctx = ContextWithTenantID(ctx, tg.GetTenantId())
-			}
-		}
 		_ = grpc.SetHeader(ctx, metadata.Pairs(TraceparentHeader, tp))
+		if !isPublicGrpcMethod(info.FullMethod) {
+			authTenant := TenantIDFromContext(ctx)
+			reqTenant := ""
+			if tg, ok := req.(tenantGetter); ok {
+				reqTenant = strings.TrimSpace(tg.GetTenantId())
+			}
+			validated, verr := ValidateTenantAccess(authTenant, reqTenant)
+			if verr != nil {
+				code := codes.Unauthenticated
+				if verr == ErrCrossTenantAccess {
+					code = codes.PermissionDenied
+				}
+				err := status.Error(code, verr.Error())
+				logCall(ctx, logger, info.FullMethod, start, err)
+				return nil, err
+			}
+			ctx = ContextWithTenantID(ctx, validated)
+		}
 		resp, err := h(ctx, req)
 		logCall(ctx, logger, info.FullMethod, start, err)
 		return resp, err
@@ -66,6 +87,15 @@ func StreamServerInterceptor(logger *slog.Logger) grpc.StreamServerInterceptor {
 		start := time.Now()
 		ctx, tp := enrich(ss.Context())
 		_ = ss.SetHeader(metadata.Pairs(TraceparentHeader, tp))
+		if !isPublicGrpcMethod(info.FullMethod) {
+			validated, verr := ValidateTenantUUID(TenantIDFromContext(ctx))
+			if verr != nil {
+				err := status.Error(codes.Unauthenticated, verr.Error())
+				logCall(ctx, logger, info.FullMethod, start, err)
+				return err
+			}
+			ctx = ContextWithTenantID(ctx, validated)
+		}
 		err := h(srv, wrappedStream{ServerStream: ss, ctx: ctx})
 		logCall(ctx, logger, info.FullMethod, start, err)
 		return err

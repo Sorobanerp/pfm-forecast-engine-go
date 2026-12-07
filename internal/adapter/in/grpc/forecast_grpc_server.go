@@ -2,6 +2,7 @@ package grpcadapter
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -73,7 +74,14 @@ func (b *forecastProtoBridge) SimulateContractAmortization(
 		ExtraAmortizationAmount: req.GetExtraAmortizationAmount(),
 	})
 	if err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		switch {
+		case errors.Is(err, observability.ErrCrossTenantAccess):
+			return nil, status.Error(codes.PermissionDenied, err.Error())
+		case errors.Is(err, observability.ErrInvalidTenantID):
+			return nil, status.Error(codes.Unauthenticated, err.Error())
+		default:
+			return nil, status.Error(codes.InvalidArgument, err.Error())
+		}
 	}
 
 	return &pfmv1.SimulateContractResponse{
@@ -110,6 +118,21 @@ func (s *ForecastGrpcServer) SimulateContractAmortization(
 	ctx context.Context,
 	req SimulateContractRequestDTO,
 ) (domain.ContractSimulationOutput, error) {
+	ctxTenant := observability.TenantIDFromContext(ctx)
+	if ctxTenant != "" {
+		validated, err := observability.ValidateTenantAccess(ctxTenant, req.TenantID)
+		if err != nil {
+			return domain.ContractSimulationOutput{}, err
+		}
+		req.TenantID = validated
+	} else {
+		validated, err := observability.ValidateTenantUUID(req.TenantID)
+		if err != nil {
+			return domain.ContractSimulationOutput{}, err
+		}
+		req.TenantID = validated
+	}
+
 	balance, err := decimal.NewFromString(req.OutstandingBalance)
 	if err != nil {
 		return domain.ContractSimulationOutput{}, err

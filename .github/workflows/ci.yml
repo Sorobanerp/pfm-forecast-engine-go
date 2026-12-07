@@ -20,7 +20,7 @@ permissions:
 jobs:
   quality-gate:
     name: Quality Gate
-    uses: Sorobanerp/pfm-shared-infra/.github/workflows/reusable-backend-quality-gate.yml@develop
+    uses: Sorobanerp/pfm-shared-infra/.github/workflows/reusable-backend-quality-gate.yml@b9c7d639ba16fb8cbd7b212bd84f73657f29ee9e # develop
     with:
       stack: "go"
       ecr_repository: "pfm/pfm-forecast-engine-go"

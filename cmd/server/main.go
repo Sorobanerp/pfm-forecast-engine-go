@@ -99,14 +99,42 @@ func newMux(grpcSrv *grpcadapter.ForecastGrpcServer) *http.ServeMux {
 		_, _ = w.Write(healthResponseBytes) // nosemgrep: go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
 	})
 	mux.HandleFunc("POST /pfm.v1.ForecastService/SimulateContractAmortization", func(w http.ResponseWriter, r *http.Request) {
-		var dto grpcadapter.SimulateContractRequestDTO
-		if err := json.NewDecoder(io.LimitReader(r.Body, 64*1024)).Decode(&dto); err != nil {
-			http.Error(w, `{"error":"invalid simulation request"}`, http.StatusBadRequest)
+		authTenant := strings.TrimSpace(r.Header.Get(observability.TenantIDHeader))
+		if authTenant == "" {
+			authTenant = observability.TenantIDFromContext(r.Context())
+		}
+		validatedAuthTenant, authErr := observability.ValidateTenantUUID(authTenant)
+		if authErr != nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusUnauthorized)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": authErr.Error()})
 			return
 		}
-		out, err := grpcSrv.SimulateContractAmortization(r.Context(), dto)
+		var dto grpcadapter.SimulateContractRequestDTO
+		if err := json.NewDecoder(io.LimitReader(r.Body, 64*1024)).Decode(&dto); err != nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "invalid simulation request"})
+			return
+		}
+		validatedTenant, tenantErr := observability.ValidateTenantAccess(validatedAuthTenant, dto.TenantID)
+		if tenantErr != nil {
+			statusCode := http.StatusBadRequest
+			if errors.Is(tenantErr, observability.ErrCrossTenantAccess) {
+				statusCode = http.StatusForbidden
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(statusCode)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": tenantErr.Error()})
+			return
+		}
+		dto.TenantID = validatedTenant
+		reqCtx := observability.ContextWithTenantID(r.Context(), validatedTenant)
+		out, err := grpcSrv.SimulateContractAmortization(reqCtx, dto)
 		if err != nil {
-			http.Error(w, `{"error":"`+err.Error()+`"}`, http.StatusUnprocessableEntity)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": observability.MaskSensitivePII(err.Error())})
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")

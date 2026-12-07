@@ -8,6 +8,18 @@ Todas as alterações notáveis neste repositório são documentadas neste arqui
 
 ---
 
+## [2.0.1] - 2026-12-06
+
+### Security
+- **Zero-Trust Tenant Validation:** Validação estrita de `tenant_id` (UUID RFC 4122) nos interceptores gRPC (`UnaryServerInterceptor` / `StreamServerInterceptor`), handler HTTP/2 (`POST /pfm.v1.ForecastService/SimulateContractAmortization`), adaptador gRPC e consumidor Kafka (`ledger.entry.committed`), rejeitando UUIDs vazios/inválidos (`401`/`Unauthenticated`) e acessos cross-tenant (`403`/`PermissionDenied`).
+- **LGPD Log Sanitization:** Ampliação do mascaramento de PII (`MaskSensitivePII`) para cobrir e-mails, CNPJs e tokens `Bearer` além de CPF, PAN e segredos.
+- **Supply Chain CI:** Pinagem do reusable workflow em `.github/workflows/ci.yml` para SHA de commit imutável de 40 caracteres.
+
+### Changed
+- Cobertura de testes unitários elevada de 78,3% para **96,1%** (excluindo `pkg/contracts` gerado), com suíte de validação de isolamento multi-tenant, LGPD, gRPC bridge, OTLP tracer e HTTP/2 h2c.
+
+---
+
 ## [2.0.0] - 2026-12-06
 
 ### Breaking Changes
