@@ -12,10 +12,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/health"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 )
 
 const tp = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
@@ -125,4 +127,150 @@ func TestTraceparentFromTraceID(t *testing.T) {
 	assert.Regexp(t, reW3CTrace, TraceparentFromTraceID("bad"))
 	assert.Regexp(t, reW3CTrace, TraceparentFromTraceID(strings.Repeat("0", 32)))
 	assert.Regexp(t, reW3CTrace, TraceparentFromTraceID(strings.Repeat("z", 32)))
+}
+
+type stringerVal struct{ s string }
+
+func (v stringerVal) String() string { return v.s }
+
+func TestLogger_WithGroupStdoutAndHelpers(t *testing.T) {
+	var buf bytes.Buffer
+	l := NewLogger(&buf, env(nil), "svc").WithGroup("grp")
+	l.Info("msg", "val", stringerVal{s: "email alice@example.com cnpj 12.345.678/0001-90 Bearer tok.abc.def"})
+	out := buf.String()
+	assert.NotContains(t, out, "alice@example.com")
+	assert.NotContains(t, out, "12.345.678/0001-90")
+	assert.NotContains(t, out, "tok.abc.def")
+	assert.Contains(t, out, "[EMAIL_MASKED]")
+	assert.Contains(t, out, "[CNPJ_MASKED]")
+	assert.Contains(t, out, "Bearer [REDACTED]")
+	assert.Equal(t, "0", ddID("not-hex"))
+	assert.NotNil(t, NewStdoutLogger(env(nil), "svc"))
+}
+
+type fakeTenantReq struct{ id string }
+
+func (f fakeTenantReq) GetTenantId() string { return f.id }
+
+type fakeServerStream struct {
+	grpc.ServerStream
+	ctx context.Context
+}
+
+func (f fakeServerStream) Context() context.Context      { return f.ctx }
+func (f fakeServerStream) SetHeader(_ metadata.MD) error { return nil }
+
+func TestGrpcInterceptors_StrictTenantValidation(t *testing.T) {
+	const tenantA = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+	const tenantB = "f1e2d3c4-b5a6-4c7d-8e9f-1a2b3c4d5e6f"
+
+	var buf bytes.Buffer
+	logger := NewLogger(&buf, env(nil), "svc")
+	unary := UnaryServerInterceptor(logger)
+	stream := StreamServerInterceptor(logger)
+	info := &grpc.UnaryServerInfo{FullMethod: "/pfm.v1.ForecastService/SimulateContractAmortization"}
+	sInfo := &grpc.StreamServerInfo{FullMethod: "/pfm.v1.ForecastService/WatchForecast"}
+
+	// Missing x-tenant-id -> Unauthenticated
+	_, err := unary(context.Background(), fakeTenantReq{id: tenantA}, info, func(context.Context, any) (any, error) {
+		return "ok", nil
+	})
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+
+	// Invalid x-tenant-id -> Unauthenticated
+	badCtx := metadata.NewIncomingContext(context.Background(), metadata.Pairs(TenantIDHeader, "not-a-uuid"))
+	_, err = unary(badCtx, fakeTenantReq{id: tenantA}, info, func(context.Context, any) (any, error) {
+		return "ok", nil
+	})
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+
+	// Cross-tenant mismatch -> PermissionDenied
+	ctxA := metadata.NewIncomingContext(context.Background(), metadata.Pairs(TenantIDHeader, tenantA))
+	_, err = unary(ctxA, fakeTenantReq{id: tenantB}, info, func(context.Context, any) (any, error) {
+		return "ok", nil
+	})
+	assert.Equal(t, codes.PermissionDenied, status.Code(err))
+
+	// Matching valid tenant -> OK
+	resp, err := unary(ctxA, fakeTenantReq{id: tenantA}, info, func(ctx context.Context, _ any) (any, error) {
+		assert.Equal(t, tenantA, TenantIDFromContext(ctx))
+		return "ok", nil
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "ok", resp)
+
+	// Nil logger does not panic
+	_, err = UnaryServerInterceptor(nil)(ctxA, fakeTenantReq{id: tenantA}, info, func(context.Context, any) (any, error) {
+		return "ok", nil
+	})
+	require.NoError(t, err)
+
+	// Stream missing tenant -> Unauthenticated
+	err = stream(nil, fakeServerStream{ctx: context.Background()}, sInfo, func(any, grpc.ServerStream) error {
+		return nil
+	})
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+
+	// Stream valid tenant -> OK
+	err = stream(nil, fakeServerStream{ctx: ctxA}, sInfo, func(_ any, ss grpc.ServerStream) error {
+		assert.Equal(t, tenantA, TenantIDFromContext(ss.Context()))
+		return nil
+	})
+	require.NoError(t, err)
+}
+
+func TestValidateTenantAccess(t *testing.T) {
+	const tenantA = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+	const tenantB = "f1e2d3c4-b5a6-4c7d-8e9f-1a2b3c4d5e6f"
+
+	assert.True(t, IsValidTenantUUID(tenantA))
+	assert.False(t, IsValidTenantUUID(""))
+	assert.False(t, IsValidTenantUUID("tenant-1"))
+
+	got, err := ValidateTenantAccess(tenantA, "")
+	require.NoError(t, err)
+	assert.Equal(t, tenantA, got)
+
+	got, err = ValidateTenantAccess(tenantA, strings.ToUpper(tenantA))
+	require.NoError(t, err)
+	assert.Equal(t, tenantA, got)
+
+	_, err = ValidateTenantAccess(tenantA, "bad")
+	assert.ErrorIs(t, err, ErrInvalidTenantID)
+
+	_, err = ValidateTenantAccess(tenantA, tenantB)
+	assert.ErrorIs(t, err, ErrCrossTenantAccess)
+
+	_, err = ValidateTenantAccess("", tenantA)
+	assert.ErrorIs(t, err, ErrInvalidTenantID)
+}
+
+func TestTracer_ParseHeadersAndInitOtlpTracer(t *testing.T) {
+	hdrs := parseOtlpHeaders("Authorization=Basic%20abc123,invalid-pair,X-Custom=val,empty=")
+	assert.Equal(t, "Basic abc123", hdrs["Authorization"])
+	assert.Equal(t, "val", hdrs["X-Custom"])
+	assert.Len(t, hdrs, 2)
+
+	// Noop mode
+	shutdown, err := InitOtlpTracer(context.Background(), env(nil), "svc")
+	require.NoError(t, err)
+	assert.NoError(t, shutdown(context.Background()))
+
+	// HTTP endpoint with sample rate & headers
+	shutdownHTTP, err := InitOtlpTracer(context.Background(), env(map[string]string{
+		"OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:4318",
+		"OTEL_EXPORTER_OTLP_HEADERS":  "X-Test=1",
+		"OTEL_TRACES_SAMPLER_ARG":     "0.5",
+		"DD_ENV":                      "staging",
+		"DD_VERSION":                  "2.0.1",
+	}), "svc")
+	require.NoError(t, err)
+	assert.NoError(t, shutdownHTTP(context.Background()))
+
+	// HTTPS endpoint
+	shutdownHTTPS, err := InitOtlpTracer(context.Background(), env(map[string]string{
+		"OTEL_EXPORTER_OTLP_ENDPOINT": "https://otlp.example.com/otlp",
+	}), "svc")
+	require.NoError(t, err)
+	assert.NoError(t, shutdownHTTPS(context.Background()))
 }

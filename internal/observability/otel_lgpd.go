@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"regexp"
 	"strings"
@@ -12,13 +13,54 @@ import (
 const DefaultOtlpEndpoint = "http://datadog-agent.monitoring.svc.cluster.local:4318"
 
 var (
+	ErrInvalidTenantID   = errors.New("missing or invalid tenant_id UUID")
+	ErrCrossTenantAccess = errors.New("cross-tenant access rejected")
+
 	reCPF        = regexp.MustCompile(`\b\d{3}\.?\d{3}\.?\d{3}-\d{2}\b|\b\d{11}\b`)
+	reCNPJ       = regexp.MustCompile(`\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b`)
+	reEmail      = regexp.MustCompile(`[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}`)
+	reBearer     = regexp.MustCompile(`(?i)\bBearer\s+[A-Za-z0-9\-._~+/]+=*`)
 	reCPFKV      = regexp.MustCompile(`(?i)("?cpf"?\s*[:=]\s*"?)([^"\s,}]+)("?)`)
 	rePAN        = regexp.MustCompile(`\b(?:\d[ -]*?){13,16}\b`)
 	reCardKV     = regexp.MustCompile(`(?i)("?(?:card_?number|pan)"?\s*[:=]\s*"?)([^"\s,}]+)("?)`)
 	rePasswordKV = regexp.MustCompile(`(?i)("?(?:pdf_?password|password|token|access_?token|refresh_?token|secret|api_?key|authorization)"?\s*[:=]\s*"?)([^"\s,}]+)("?)`)
 	reW3CTrace   = regexp.MustCompile(`^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$`)
+	reTenantUUID = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 )
+
+// IsValidTenantUUID returns true when tenantID is a valid RFC 4122 UUID string.
+func IsValidTenantUUID(tenantID string) bool {
+	return reTenantUUID.MatchString(strings.TrimSpace(tenantID))
+}
+
+// ValidateTenantUUID trims and validates a standalone tenant_id UUID.
+func ValidateTenantUUID(tenantID string) (string, error) {
+	trimmed := strings.TrimSpace(tenantID)
+	if !reTenantUUID.MatchString(trimmed) {
+		return "", ErrInvalidTenantID
+	}
+	return trimmed, nil
+}
+
+// ValidateTenantAccess enforces Zero-Trust tenant isolation: the authenticated tenant must be
+// a valid UUID, and if a request-level tenant_id is supplied it must be a valid UUID matching
+// the authenticated tenant.
+func ValidateTenantAccess(authenticatedTenantID, requestTenantID string) (string, error) {
+	authTenant, err := ValidateTenantUUID(authenticatedTenantID)
+	if err != nil {
+		return "", ErrInvalidTenantID
+	}
+	reqTenant := strings.TrimSpace(requestTenantID)
+	if reqTenant != "" {
+		if !reTenantUUID.MatchString(reqTenant) {
+			return "", ErrInvalidTenantID
+		}
+		if !strings.EqualFold(authTenant, reqTenant) {
+			return "", ErrCrossTenantAccess
+		}
+	}
+	return authTenant, nil
+}
 
 type OtlpRuntimeConfig struct {
 	ServiceName   string
@@ -75,9 +117,12 @@ func MaskSensitivePII(raw string) string {
 	if raw == "" {
 		return ""
 	}
-	masked := rePasswordKV.ReplaceAllString(raw, "${1}[REDACTED]${3}")
+	masked := reBearer.ReplaceAllString(raw, "Bearer [REDACTED]")
+	masked = rePasswordKV.ReplaceAllString(masked, "${1}[REDACTED]${3}")
 	masked = reCardKV.ReplaceAllString(masked, "${1}[PAN_MASKED]${3}")
 	masked = reCPFKV.ReplaceAllString(masked, "${1}[CPF_MASKED]${3}")
+	masked = reEmail.ReplaceAllString(masked, "[EMAIL_MASKED]")
+	masked = reCNPJ.ReplaceAllString(masked, "[CNPJ_MASKED]")
 	masked = rePAN.ReplaceAllString(masked, "[PAN_MASKED]")
 	masked = reCPF.ReplaceAllString(masked, "[CPF_MASKED]")
 	return masked

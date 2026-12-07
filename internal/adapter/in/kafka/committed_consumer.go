@@ -74,6 +74,12 @@ func (c *LedgerCommittedConsumer) ProcessMessagePayload(
 	if err := json.Unmarshal(payload, &event); err != nil {
 		return domain.RunRateForecastResult{}, 0, err
 	}
+	validatedTenant, err := observability.ValidateTenantUUID(event.TenantID)
+	if err != nil {
+		return domain.RunRateForecastResult{}, 0, err
+	}
+	event.TenantID = validatedTenant
+	ctx = observability.ContextWithTenantID(ctx, validatedTenant)
 	res, err := c.forecastUseCase.HandleCommittedLedgerEvent(ctx, event)
 	elapsed := time.Since(start)
 	return res, elapsed, err
@@ -113,7 +119,7 @@ func ContextFromMessage(ctx context.Context, msg kafkago.Message) context.Contex
 		tp = observability.TraceparentFromTraceID(env.Metadata.TraceID)
 	}
 	ctx = observability.ContextWithTraceparent(ctx, tp)
-	if env.TenantID != "" {
+	if observability.IsValidTenantUUID(env.TenantID) {
 		ctx = observability.ContextWithTenantID(ctx, env.TenantID)
 	}
 	return ctx
